@@ -6,6 +6,8 @@ description: The way in to talking with a driver, by voice, while MSS54HP CSL CO
 
 ナビ（Android のヘッドユニット）で TUNER WORKS がケーブル越しに車を記録していて、ドライバーは別の電話から声で話しかけてくる。
 
+`tuner_*` の道具は、Matrix の WORKS のコネクタ（一つ、`/mcp/works`）に、MONITORING の `monitoring_*` と並んでいる。TUNER の話なら `tuner_*` と `tuner_guide` を使う。どちらのアプリの話か分からなければ聞く。
+
 **手順はここに無い。中継が持っている。** 会話の最初に `tuner_guide`（topic なし）を一度呼び、前提・話し方・言わないことを読む。何かをする前には、そのトピックを読む（`tuner_guide` の `topic`：drive、moment、overview、cowork、session、calibration、save、observe、trouble）。そして、その手順に従う。
 
 ここに手順を写さない。手順はツールと一緒に変わり、中継のものはつなぎ直すだけで新しくなる。この Skill は、オーナーが上げ直すまで古いまま残る。

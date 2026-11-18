@@ -15,4 +15,4 @@ description: How to use TSUNAGI///Matrix's public tools for BMW E46 M3 owners �
 - 車への接続・書き込み・フラッシュはしない。結果を車に入れるのは、アプリの画面で人が行う。
 - 数はツールが返したものだけを使う。計算を作り直さない。
 - MIGRATION は読むだけ。VIN と DME の識別情報は出さない。
-- オーナーが TUNER WORKS で運転中・記録中の話なら、TUNER WORKS のコネクタの `tuner_guide` に従う。
+- オーナーが TUNER WORKS か MONITORING WORKS で運転中・記録中・車を読んでいる話なら、Matrix の WORKS のコネクタ（一つ）の `tuner_guide` か `monitoring_guide` に従う。

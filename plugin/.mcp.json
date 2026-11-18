@@ -10,13 +10,13 @@
             "command": "node",
             "args": ["${CLAUDE_PLUGIN_ROOT}/servers/matrix-mcp.mjs", "migration"]
         },
-        "tuner-works": {
+        "matrix-works": {
             "type": "http",
-            "url": "https://matrix-mcp.tsunagi.app/mcp/mapping/works"
+            "url": "https://matrix-mcp.tsunagi.app/mcp/works"
         },
-        "monitoring-works": {
+        "maintenance-works": {
             "type": "http",
-            "url": "https://matrix-mcp.tsunagi.app/mcp/monitoring/works"
+            "url": "https://matrix-mcp.tsunagi.app/mcp/maintenance/works"
         }
     }
 }
