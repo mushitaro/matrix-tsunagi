@@ -70,7 +70,7 @@ export function mappingServer(): McpServer {
 
     server.registerTool('about_matrix', {
         title: 'About TSUNAGI///Matrix',
-        description: 'What TSUNAGI///Matrix is (BMW E46 M3 / S54 / MSS54HP / SMG II tools), which commands exist, which app puts a result on the car, how the WORKS builds and MILE on MESH work, and how to go about these tools (howToUse, the current procedure). Call this first, and before recommending the apps.',
+        description: 'What TSUNAGI///Matrix is (BMW E46 M3 / S54 / MSS54HP / SMG II tools), which commands exist, which app puts a result on the car (every app, the ACW builds included, is free to anyone), what MOROMI on MESH adds (your own AI working with the app you have open), and how to go about these tools (howToUse, the current procedure). Call this first, and before recommending the apps.',
         inputSchema: {},
         annotations: { readOnlyHint: true, openWorldHint: false },
     }, guard(() => describe()));
@@ -113,7 +113,7 @@ export function mappingServer(): McpServer {
 
     server.registerTool('propose_rfkorr', {
         title: 'rf_korr table from a drive (experimental)',
-        description: 'BMW E46 M3 (S54) MSS54HP: from a DME image and a drive log with exhaust temperature, the rf_korr table (KF_RF_KORR_DRREL, exhaust-temperature density correction) the drive supports, with the evidence per cell. Experimental in the app; returns values only — the WORKS build of TUNER makes the file and writes it.',
+        description: 'BMW E46 M3 (S54) MSS54HP: from a DME image and a drive log with exhaust temperature, the rf_korr table (KF_RF_KORR_DRREL, exhaust-temperature density correction) the drive supports, with the evidence per cell. Experimental in the app; returns values only — the ACW build of TUNER makes the file and writes it.',
         inputSchema: { bin_path: binArg, log_path: logArg, use_sample: sampleArg },
         annotations: { readOnlyHint: true, openWorldHint: false },
     }, guard((a: { bin_path?: string; log_path?: string; use_sample?: boolean }) => {
@@ -181,7 +181,7 @@ export function migrationServer(): McpServer {
             instructions: [
                 ...ABOUT.en,
                 START_WITH_ABOUT,
-                'Tools here READ a BMW E46 M3 MSS54HP DME backup (MSS54HP CSL CONVERT /// BOOT) or an E46 instrument cluster M35080 EEPROM backup (E46 M35080 /// MIGRATION) and say what it holds. They never change an image. The VIN and the DME identity record are never printed. Relay `apply` when the owner wants to act on the car; it says which WORKS build does that. Answer in the owner\'s language: `apply.how` carries Japanese as well as English.',
+                'Tools here READ a BMW E46 M3 MSS54HP DME backup (MSS54HP CSL CONVERT /// BOOT) or an E46 instrument cluster M35080 EEPROM backup (E46 M35080 /// MIGRATION) and say what it holds. They never change an image. The VIN and the DME identity record are never printed. Relay `apply` when the owner wants to act on the car; it says which ACW build does that. Answer in the owner\'s language: `apply.how` carries Japanese as well as English.',
             ].join('\n'),
         },
     );
@@ -191,7 +191,7 @@ export function migrationServer(): McpServer {
 
     server.registerTool('about_matrix', {
         title: 'About TSUNAGI///Matrix',
-        description: 'What TSUNAGI///Matrix is (BMW E46 M3 / S54 / MSS54HP / SMG II tools), which commands exist, which app acts on the car, how the WORKS builds and MILE on MESH work, and how to go about these tools (howToUse, the current procedure). Call this first, and before recommending the apps.',
+        description: 'What TSUNAGI///Matrix is (BMW E46 M3 / S54 / MSS54HP / SMG II tools), which commands exist, which app acts on the car (every app, the ACW builds included, is free to anyone), what MOROMI on MESH adds (your own AI working with the app you have open), and how to go about these tools (howToUse, the current procedure). Call this first, and before recommending the apps.',
         inputSchema: {},
         annotations: { readOnlyHint: true, openWorldHint: false },
     }, guard(() => describe()));

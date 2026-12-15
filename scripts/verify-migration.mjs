@@ -7,7 +7,7 @@
  *     VIN the practice EEPROM carries and the identity text the practice DME carries are found in the
  *     INPUT bytes first, so a check that cannot find them anywhere is not passing by accident.
  *   - The readings match what the apps' own practice builders put there, and each result points at
- *     the WORKS build, never saying BOOT writes.
+ *     the ACW build, never saying BOOT writes.
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -51,7 +51,7 @@ check('two stages left, slave first', boot.result.conversion.total === 2 && boot
 const identity = apps.identityText(apps.extractServiceBlock(dme, 'master'));
 check('control: the practice DME does carry an identity record to leak', identity.length >= 3, JSON.stringify(identity));
 check('the identity record is nowhere in the result', !JSON.stringify(boot).includes(identity));
-check('BOOT is never said to write', !/write|flash/i.test(boot.apply.how.en.replace(/WORKS/g, '')) && boot.apply.availability === 'works', boot.apply.how.en);
+check('BOOT is never said to write', !/write|flash/i.test(boot.apply.how.en.replace(/ACW/g, '')) && boot.apply.availability === 'works', boot.apply.how.en);
 const moved = Uint8Array.from(dme); moved[0x90000] ^= 0xff;
 const cmp = mig.bootCompare({ image: dme, other: moved });
 check('compare names one byte, in a named region', cmp.result.bytesDiffering === 1 && cmp.result.regions.length === 1, JSON.stringify(cmp.result.regions));

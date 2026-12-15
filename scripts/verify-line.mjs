@@ -1,12 +1,12 @@
 /**
  * The line this package keeps, and the words it hands an assistant to repeat.
  *
- *   - Only what the free public app also writes comes out as a file (the VE map). A WORKS-only
- *     calculation returns values and evidence, never a file — the WORKS build makes that
+ *   - Only what the free public app also writes comes out as a file (the VE map). An ACW-only
+ *     calculation returns values and evidence, never a file — the ACW build makes that
  *     (operator, 2026-09-30).
  *   - Every experimental result says so, in both languages.
  *   - `apply` appears only on results that would have to be written to the car.
- *   - The relayed words stay true when paraphrased: MILE is one-time, and a MILESTONE is a wish on
+ *   - The relayed words stay true when paraphrased: MOROMI is one-time, and a MILESTONE is a wish on
  *     record, never a promise of a release (terms of service §3).
  *   - Nothing reaches the network, and the CSV parser is the version the app locks.
  */
@@ -29,20 +29,20 @@ console.log('[files only where the free app makes them]');
 const ve = mapping.proposeVe({ bin, csv });
 const rf = mapping.proposeRfKorr({ bin, csv });
 check('ve (stable) carries the tuned BIN', ve.tunedBin instanceof Uint8Array && ve.tunedBin.byteLength === 65536);
-check('rfkorr (WORKS-only) carries no file of any kind',
+check('rfkorr (ACW-only) carries no file of any kind',
     !JSON.stringify(Object.keys(rf)).includes('Bin') && !Object.values(rf).some(v => v instanceof Uint8Array)
     && !Object.values(rf.result ?? {}).some(v => v instanceof Uint8Array));
 const out = path.join(os.tmpdir(), `matrix-tsunagi-line-${process.pid}.bin`);
 const r = spawnSync(process.execPath, [path.join(root, 'dist', 'cli.js'), 'mapping', 'rfkorr', '--sample', '--out', out], { encoding: 'utf8' });
 check('CLI refuses --out for rfkorr, and writes nothing', r.status === 1 && !fs.existsSync(out), `exit ${r.status}`);
-check('... and says where the file is made instead', /WORKS build/.test(r.stderr) && /m3\.tsunagi\.app\/en\/mesh/.test(r.stderr));
+check('... and says where the file is made instead', /ACW build/.test(r.stderr) && /mss54hp-csl-convert-tuner-preview\.pages\.dev/.test(r.stderr));
 
 console.log('\n[stage and apply]');
 check('ve: stable, apply = the free public TUNER',
     ve.source.stage === 'stable' && ve.apply?.availability === 'free' && ve.apply.url === 'https://mss54hp-csl-convert-tuner.tsunagi.app/');
 check('rfkorr: experimental, with the note in English and Japanese',
     rf.source.stage === 'experimental' && !!rf.source.note?.en && !!rf.source.note?.ja);
-check('rfkorr: apply = WORKS, pointing at MESH', rf.apply?.availability === 'works' && /\/mesh$/.test(rf.apply.url));
+check('rfkorr: apply = ACW, pointing at the ACW build itself (anyone may open it)', rf.apply?.availability === 'works' && rf.apply.url === 'https://mss54hp-csl-convert-tuner-preview.pages.dev/');
 check('bin and log carry no apply — nothing there is written to a car',
     !('apply' in mapping.readBin({ bin })) && !('apply' in mapping.readLog({ csv, bin })));
 for (const [name, env] of [['ve', ve], ['rfkorr', rf]]) {
@@ -59,16 +59,63 @@ const said = [
         e: m.m35080Read({ image: new Uint8Array(fs.readFileSync(path.join(root, 'samples', 'practice-m35080.bin'))) }).apply.how,
     }))).flatMap(h => [h.en, h.ja]),
 ].join('\n');
-// SMG2's WORKS build never writes to the gearbox ECU (its README, "書き込みが無い理由"), so what it is
+// SMG2's ACW build never writes to the gearbox ECU (its README, "書き込みが無い理由"), so what it is
 // said to do must not include writing to the car.
 check('SMG2 is never said to write to the car', !/write|writing|written/i.test(smg2.apply.how.en) && !/書き込/.test(smg2.apply.how.ja), smg2.apply.how.en);
-check('SMG2 results point at its WORKS build', smg2.apply.availability === 'works' && /E46M3SMG2/.test(smg2.apply.app));
-check('MILE is described as one-time, in both languages', /one-time payment/.test(ABOUT.en.join(' ')) && /一回限り/.test(ABOUT.ja.join(' ')));
+check('SMG2 results point at its ACW build', smg2.apply.availability === 'works' && /E46M3SMG2/.test(smg2.apply.app));
+// The apps are anyone's, the ACW builds included; MOROMI brings the AI working with them (operator,
+// 2026-12-02, docs/acw/PLAN.md §3.6). So no relayed sentence may say a build is for purchasers or
+// installer owners, every ACW apply says anyone can use it, and ABOUT says what MOROMI adds.
+const acwHow = [rf.apply.how, smg2.apply.how, ...(await import(pathToFileURL(path.join(root, 'dist', 'migration.js')).href).then(m => [
+    m.bootBackup({ image: m.practiceEcuImage() }).apply.how,
+    m.m35080Read({ image: new Uint8Array(fs.readFileSync(path.join(root, 'samples', 'practice-m35080.bin'))) }).apply.how,
+]))];
+// Sentence by sentence: one that names an app or a build and keeps it for those who bought MOROMI
+// fails, whatever stands between the two (a list of app names does not hide it). A sentence about the
+// Matrix connector or the AI, or about SMG2's MS4X definition, may say "for those with MOROMI": that
+// is what MOROMI brings. Installer owners are gone from the sentences altogether.
+// Split at 。 and ". " only outside brackets: a list of apps in （…） is part of its sentence.
+function splitSentences(text) {
+    const out = [];
+    let depth = 0, cur = '';
+    for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        cur += c;
+        if ('（(「'.includes(c)) depth++;
+        else if ('）)」'.includes(c)) depth = Math.max(0, depth - 1);
+        else if (c === '\n' || (depth === 0 && (c === '。' || (c === '.' && /\s/.test(text[i + 1] ?? ' '))))) { out.push(cur); cur = ''; depth = 0; }
+    }
+    return [...out, cur].map(t => t.replace(/https?:\/\/\S+/g, '').trim()).filter(Boolean);
+}
+const sentences = splitSentences(said);
+const NAMES_APP = { en: /\b(?:ACW|builds?|apps?|TUNER|MAPPING|MONITORING|BOOT|MIGRATION)\b/, ja: /ACW|版|アプリ|TUNER|MAPPING|MONITORING|BOOT|MIGRATION/ };
+const FOR_BUYERS = { en: /\b(?:bought|purchased|purchasers?)\b|\bbuy\b[^.]*\bMOROMI\b/i, ja: /(?:購入|仕込|お買い)[^。]{0,24}方/ };
+const ABOUT_AI = /\bAI\b|Matrix connector|Matrix コネクタ|\bdefinition\b|定義/;
+const gated = sentences.filter(t => /施工|installer owner|owners of cars TSUNAGI has worked on/i.test(t)
+    || (!ABOUT_AI.test(t) && ((NAMES_APP.en.test(t) && FOR_BUYERS.en.test(t)) || (NAMES_APP.ja.test(t) && FOR_BUYERS.ja.test(t)))));
+check('no relayed sentence keeps an app for purchasers or installer owners', gated.length === 0, gated.join(' / '));
+// Each ACW apply points at that app's own ACW build, the one anyone may open, never at MESH.
+const ACW_URL = {
+    tuner: 'https://mss54hp-csl-convert-tuner-preview.pages.dev/',
+    smg2: 'https://e46m3smg2-mapping-preview.pages.dev/',
+    boot: 'https://mss54hp-csl-convert-boot-preview.pages.dev/',
+    m35080: 'https://e46-m35080-migration-preview.pages.dev/',
+};
+const acwUrls = { tuner: rf.apply.url, smg2: smg2.apply.url, ...(await import(pathToFileURL(path.join(root, 'dist', 'migration.js')).href).then(m => ({
+    boot: m.bootBackup({ image: m.practiceEcuImage() }).apply.url,
+    m35080: m.m35080Read({ image: new Uint8Array(fs.readFileSync(path.join(root, 'samples', 'practice-m35080.bin'))) }).apply.url,
+}))) };
+const wrongUrl = Object.entries(ACW_URL).filter(([k, u]) => acwUrls[k] !== u || lib.APPS[k].acw !== u);
+check('every ACW apply points at its own app\'s ACW build (TUNER, SMG2, BOOT, M35080)', wrongUrl.length === 0, wrongUrl.map(([k]) => `${k}: ${acwUrls[k]}`).join(', '));
+check('every ACW apply says anyone can use it, in both languages', acwHow.length === 4 && acwHow.every(h => /Anyone can use the ACW build/.test(h.en) && /どなたでも/.test(h.ja)));
+check('ABOUT says once what MOROMI adds: the AI working with the open app (the Matrix connector)',
+    ABOUT.en.filter(l => /Matrix connector/.test(l) && /MOROMI/.test(l)).length === 1 && ABOUT.ja.filter(l => /Matrix コネクタ/.test(l) && /MOROMI/.test(l)).length === 1);
+check('MOROMI is described as one-time, in both languages', /one-time payment/.test(ABOUT.en.join(' ')) && /一回限り/.test(ABOUT.ja.join(' ')));
 check('the MILESTONE sentence says it is not a promise, in both languages',
     /not a promise of any release or date/.test(ABOUT.en.join(' ')) && /約束するものではありません/.test(ABOUT.ja.join(' ')));
 const forbidden = ['when enough', 'once enough', 'will be released', 'will ship', 'guarantee', 'subscribe', 'monthly', '集まれば', '本番公開', '保証', '月額', 'サブスク'];
 const hit = forbidden.filter(w => said.toLowerCase().includes(w.toLowerCase()));
-check('no phrase that turns a MILESTONE into a promise, or MILE into a subscription', hit.length === 0, hit.join(', '));
+check('no phrase that turns a MILESTONE into a promise, or MOROMI into a subscription', hit.length === 0, hit.join(', '));
 
 console.log('\n[nothing leaves the machine]');
 const bundles = [path.join(root, 'dist', 'cli.js'), ...fs.readdirSync(path.join(root, 'dist', 'chunks')).filter(f => f.endsWith('.js')).map(f => path.join(root, 'dist', 'chunks', f))];

@@ -57,10 +57,11 @@ check('the practice image is a full read', id.result.variant === 'full-512k');
 check(`its ZB is the practice identity (${both.PRACTICE_IDENTITY.zbNumber})`, id.result.zb === both.PRACTICE_IDENTITY.zbNumber, id.result.zb);
 check('its calibration checksum holds', id.result.checksums.some(c => c.area === 'calibration' && c.ok));
 check('the result says it is PRACTICE, first', id.summary.startsWith('PRACTICE'));
-check('smg2 results point at the WORKS build via MESH and carry no file',
-    id.apply?.availability === 'works' && /\/mesh$/.test(id.apply.url) && !Object.values(id).some(v => v instanceof Uint8Array));
+check('smg2 results point at the ACW build itself (anyone may open it), name MESH for its definition, and carry no file',
+    id.apply?.availability === 'works' && id.apply.url === 'https://e46m3smg2-mapping-preview.pages.dev/' && /\/mesh\b/.test(id.apply.how.en)
+    && !Object.values(id).some(v => v instanceof Uint8Array));
 const noXdf = cli('mapping', 'smg2', 'read', '--sample');
-check('read without an XDF says what is needed, and where the WORKS build has it', noXdf.status === 1 && /--xdf/.test(noXdf.stderr) && /WORKS build/.test(noXdf.stderr) && /mesh/.test(noXdf.stderr));
+check('read without an XDF says what is needed, and where the ACW build has it', noXdf.status === 1 && /--xdf/.test(noXdf.stderr) && /ACW build/.test(noXdf.stderr) && /mesh/.test(noXdf.stderr));
 const odd = new Uint8Array(1000);
 const oddId = mapping.smg2Image({ image: odd });
 check('an image of another length is named as such, not guessed at', oddId.result.variant === null && /1,000 bytes/.test(oddId.summary));

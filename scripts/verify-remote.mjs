@@ -56,7 +56,7 @@ check('and no file comes back — the free app makes it', typeof viaFiles.body.r
 const viaSample = await call('propose_ve', { use_sample: true });
 check('use_sample gives the same', JSON.stringify(viaSample.body.result?.table) === JSON.stringify(local.result.table));
 const rf = await call('propose_rfkorr', { bin_file: BIN, log_file: LOG });
-check('propose_rfkorr: experimental, pointing at the WORKS build', rf.body.source?.stage === 'experimental' && rf.body.apply?.availability === 'works');
+check('propose_rfkorr: experimental, pointing at the ACW build', rf.body.source?.stage === 'experimental' && rf.body.apply?.availability === 'works');
 
 const http = await call('read_bin', { bin_file: { download_url: 'http://example.com/x.bin', file_id: 'x' } });
 check('a plain-http URL is refused', http.err && /https/.test(http.body.error));

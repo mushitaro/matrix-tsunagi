@@ -1,8 +1,8 @@
 /**
  * MAPPING, E46M3SMG2 /// MAPPING: what an SMG II 510 image holds.
  *
- * SMG2 has only a WORKS build, so by the line this package keeps nothing here makes a file: it
- * reads, decodes and compares, and every result points at the WORKS build for the car.
+ * SMG2 has only an ACW build, so by the line this package keeps nothing here makes a file: it
+ * reads, decodes and compares, and every result points at the ACW build for the car.
  *
  * Decoding needs the MS4X definition (Siemens_SMG_II_510_24K.xdf / _512K.xdf), which is MS4X's and
  * not shipped here — the owner passes their own. Without it, `smg2Image` still says what the image

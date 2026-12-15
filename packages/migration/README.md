@@ -14,7 +14,7 @@ The server READS and never changes an image:
 - `m35080_read` / `m35080_compare` — a 1 KB E46 cluster M35080 EEPROM backup, from E46 M35080 /// MIGRATION: whether it is a real chip read, the mileage, the checksums, and whether the VIN copies agree.
 
 The VIN and the DME's identity record are never printed. Everything runs on your own machine and nothing is sent.
-Backing up, converting and carrying a car's true mileage to a replacement cluster are done in the tools' WORKS builds.
-Those builds are for people who have bought MILE on [MESH](https://m3.tsunagi.app/en/mesh), a one-time payment.
+Backing up, converting and carrying a car's true mileage to a replacement cluster are done in the tools' ACW builds (AGENTS Co-WORKS), which anyone can use, free of charge, without signing in.
+Having your own AI work alongside the app you have open (the Matrix connector) is for those who have bought MOROMI on [MESH](https://m3.tsunagi.app/en/mesh), a one-time payment.
 
 MIT, © TSUNAGI.

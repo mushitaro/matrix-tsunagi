@@ -8,7 +8,7 @@
  *
  * The line this file keeps (operator, 2026-09-30): what the log SAYS is free here, down to the
  * last cell. A file that can be written to the car is made here only for what the free public app
- * also writes (the VE map). For WORKS-only calculations this returns the values and the evidence,
+ * also writes (the VE map). For ACW-only calculations this returns the values and the evidence,
  * and the app makes the file.
  */
 import {
@@ -209,7 +209,7 @@ export function proposeVe({ bin, csv, fileName = 'log.csv' }: ProposeInput) {
 // ------------------------------------------------------------------------------------------------
 
 /**
- * The rf_korr (KF_RF_KORR_DRREL) table a drive supports. EXPERIMENTAL in the app and WORKS-only to
+ * The rf_korr (KF_RF_KORR_DRREL) table a drive supports. EXPERIMENTAL in the app and ACW-only to
  * write, so this returns the values and the evidence — no file.
  */
 export function proposeRfKorr({ bin, csv, fileName = 'log.csv' }: ProposeInput) {

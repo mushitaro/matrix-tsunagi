@@ -36,7 +36,7 @@ export const COMMANDS = [
     },
     {
         command: 'matrix-tsunagi mapping rfkorr --bin <file.bin> --log <file.csv>',
-        answers: 'The rf_korr table (KF_RF_KORR_DRREL, exhaust-temperature density correction) the drive supports, with the evidence per cell. Experimental in the app; values only — the WORKS build makes the file.',
+        answers: 'The rf_korr table (KF_RF_KORR_DRREL, exhaust-temperature density correction) the drive supports, with the evidence per cell. Experimental in the app; values only — the ACW build makes the file.',
         stage: 'experimental',
         writesFile: false,
     },
@@ -121,9 +121,9 @@ export function describe() {
             bin: 'The 65,536-byte MSS54HP calibration partial ("0401 partial BIN"), as TUNER reads and writes it.',
             log: 'A CSV with a header row: Testo\'s MSS54 export, or a log TUNER itself exported. Column names are matched as Testo and TUNER spell them; a missing required column is reported by name.',
             smg2Image: 'An SMG II 510 image: the 24,576-byte calibration window or the 524,288-byte full flash, as E46M3SMG2 /// MAPPING reads and exports them.',
-            xdf: "The MS4X Dev Team's TunerPro definition, Siemens_SMG_II_510_24K.xdf or _512K.xdf. Not shipped here; the WORKS build of E46M3SMG2 /// MAPPING carries it.",
+            xdf: "The MS4X Dev Team's TunerPro definition, Siemens_SMG_II_510_24K.xdf or _512K.xdf. Not shipped here; the ACW build of E46M3SMG2 /// MAPPING carries it, for those who have bought MOROMI and signed in.",
         },
-        output: 'JSON on stdout: summary (say this), result (the numbers), source (which tool, version and commit computed it, and whether the calculation is experimental), apply (present only when the result would have to be written to the car: which app, free or WORKS, and how). Errors are JSON on stderr with exit code 1.',
+        output: 'JSON on stdout: summary (say this), result (the numbers), source (which tool, version and commit computed it, and whether the calculation is experimental), apply (present only when the result would have to be written to the car: which app, free or ACW, and how). Errors are JSON on stderr with exit code 1.',
         mesh: MESH_URL,
     };
 }

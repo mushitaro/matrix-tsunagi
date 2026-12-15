@@ -2,7 +2,7 @@
  * The MAPPING MCP server, driven the way a client drives it: spawned over stdio, listed, called.
  *
  * Holds it to the same two things as the CLI — the tuned BIN is the app's DOWNLOAD TUNED (GOLDEN from
- * the pinned TUNER), and a WORKS-only calculation has no way to ask for a file.
+ * the pinned TUNER), and an ACW-only calculation has no way to ask for a file.
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -50,18 +50,18 @@ check('propose_ve: out_path gets what the app downloads', crypto.createHash('sha
 check('propose_ve: the result names the free public app', parse(ve).apply?.availability === 'free');
 
 const rf = parse(await client.callTool({ name: 'propose_rfkorr', arguments: { use_sample: true } }));
-check('propose_rfkorr: experimental, and points at the WORKS build via MESH', rf.source?.stage === 'experimental' && rf.apply?.availability === 'works');
+check('propose_rfkorr: experimental, and points at the ACW build', rf.source?.stage === 'experimental' && rf.apply?.availability === 'works');
 
 const about = parse(await client.callTool({ name: 'about_matrix', arguments: {} }));
 check('about_matrix: the Japanese facts are there too', Array.isArray(about.about?.ja) && about.about.ja.some(s => s.includes('一回限り')));
 check('about_matrix: howToUse is the procedure, published with the tools rather than kept in a Skill',
-    typeof about.howToUse === 'string' && /## 前提/.test(about.howToUse) && /## 流れ/.test(about.howToUse) && /tuner_guide/.test(about.howToUse));
+    typeof about.howToUse === 'string' && /## 前提/.test(about.howToUse) && /## 流れ/.test(about.howToUse) && /mapping_guide/.test(about.howToUse));
 const launcher = fs.readFileSync(path.join(root, 'plugin', 'servers', 'matrix-mcp.mjs'), 'utf8');
 check('the plugin runs the newest published matrix-tsunagi, not a pinned one',
     launcher.includes("['view', 'matrix-tsunagi', 'version'") && !/matrix-tsunagi@\d/.test(launcher) && /matrix-tsunagi@latest/.test(launcher));
 
 const sm = parse(await client.callTool({ name: 'smg2_image', arguments: { use_sample: true } }));
-check('smg2_image on the practice image: a full read, PRACTICE first, WORKS for the car', sm.result?.variant === 'full-512k' && sm.summary.startsWith('PRACTICE') && sm.apply?.availability === 'works');
+check('smg2_image on the practice image: a full read, PRACTICE first, ACW for the car', sm.result?.variant === 'full-512k' && sm.summary.startsWith('PRACTICE') && sm.apply?.availability === 'works');
 const noXdf = await client.callTool({ name: 'smg2_read', arguments: { image_path: path.join(root, 'samples', 'practice.bin'), xdf_path: path.join(os.tmpdir(), 'no-such.xdf') } });
 check('smg2_read with a missing XDF is a readable error', noXdf.isError === true);
 
