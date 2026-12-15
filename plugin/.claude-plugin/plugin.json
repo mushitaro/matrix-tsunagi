@@ -1,7 +1,7 @@
 {
     "name": "matrix-tsunagi",
-    "version": "0.12.0",
-    "description": "TSUNAGI///Matrix: the public calculations of the M tools on your own files (MAPPING and MIGRATION, run on this computer, no sign-in); one Matrix connector, for those who have bought MOROMI, that lets their own AI work with the open ACW apps (MAPPING ACW as mapping_*, MONITORING ACW as monitoring_*; the apps themselves are free to anyone), and for a store (a Mainstay) the MAINTENANCE WORKS connector. Skills for the public tools and the owner's ACW apps; a store's Skills are its own and come through its connector. Each app says which car it reads and what it can do. The assistant reads, computes, logs, stages calibration changes, keeps an investigation's plan and findings, saves and syncs, each change after the person says yes; a job on a parked car (a fault clear, an actuator test, a procedure) goes only after the person's yes, and anyone may stop it. Writing to an ECU and allowing a new cable stay with a person, on the screen.",
+    "version": "0.12.1",
+    "description": "TSUNAGI///Matrix: the M tools’ public calculations on your own files (MAPPING and MIGRATION, on this computer, no sign-in), and one Matrix connector, for those who have bought MOROMI, that lets their AI work with the open ACW apps (mapping_*, monitoring_*; the apps are free to anyone). For a store, the MAINTENANCE WORKS connector. The assistant reads, computes, logs and stages changes; a change or a job on a parked car goes only after the person says yes. Writing to an ECU stays with people.",
     "author": { "name": "TSUNAGI", "url": "https://m3.tsunagi.app" },
     "homepage": "https://github.com/mushitaro/matrix-tsunagi/tree/main/plugin",
     "repository": "https://github.com/mushitaro/matrix-tsunagi",

@@ -64,10 +64,11 @@
     "verify:golden": "node scripts/verify-golden.mjs",
     "verify:line": "node scripts/verify-line.mjs",
     "verify:mcp": "node scripts/verify-mcp.mjs",
-    "verify": "npm run build && npm run typecheck && npm run verify:golden && npm run verify:line && npm run verify:smg2 && npm run verify:migration && npm run verify:mcp",
+    "verify": "npm run build && npm run typecheck && npm run verify:golden && npm run verify:line && npm run verify:smg2 && npm run verify:migration && npm run verify:mcp && npm run verify:plugin",
     "prepublishOnly": "npm run verify",
     "verify:smg2": "node scripts/verify-smg2.mjs",
     "verify:migration": "node scripts/verify-migration.mjs",
+    "verify:plugin": "node scripts/check-plugin-readme.mjs",
     "plugin:pack": "node scripts/pack-plugin.mjs"
   },
   "devDependencies": {

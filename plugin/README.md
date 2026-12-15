@@ -1,48 +1,81 @@
 # TSUNAGI///Matrix — Claude plugin
 
-The TSUNAGI///M tools, in Claude: the public calculations on the owner's own files, and, for owners who have bought MOROMI, their own AI working with the open ACW apps (TUNER ACW while it logs the car, MONITORING ACW while it reads it) through one connector. The apps themselves are free to anyone without signing in. How to install it, for people and for the assistant doing it, is in [INSTALL.md](../INSTALL.md).
+English | [日本語](README.ja.md)
 
-| | What | Who | Works in |
+<!-- readme: reviewed 0.12.1 -->
+
+TSUNAGI///M's tools for the BMW E46 M3, in Claude. With this plugin, Claude reads your own files (a DME BIN, a drive log, an SMG II file, a DME backup, a cluster EEPROM) and computes what the M apps compute, on your computer, free and without signing in. If you have bought MOROMI, Claude also works with the ACW app you have open — TUNER ACW while it logs the car, MONITORING ACW while it reads it — through one Matrix connector. The apps themselves are free to anyone, without signing in.
+
+## Use it
+
+```bash
+claude plugin marketplace add mushitaro/matrix-tsunagi
+claude plugin install matrix-tsunagi@tsunagi
+```
+
+- **Claude Code:** the two commands above, then restart Claude Code. Needs Node.js 18 or later with npm, because the public tools run on this computer.
+- **claude.ai** (web, desktop app, phone): in the Claude app, **Customize → Plugins → Add marketplace**, enter `mushitaro/matrix-tsunagi` and install **matrix-tsunagi**. A plugin added to your account does not come down to Claude Code, so each gets its own install.
+- Step by step, for you or for the assistant doing it: [INSTALL.md](https://github.com/mushitaro/matrix-tsunagi/blob/main/INSTALL.md).
+
+| Part | Who can use it | Claude Code | claude.ai |
 |---|---|---|---|
-| `matrix-mapping` | Local MCP server: MAPPING's public tools. TUNER's calculations on a BIN and a drive log (`read_bin`, `read_log`, `propose_ve`, `propose_rfkorr`), and SMG II decoding (`smg2_image`, `smg2_read`, `smg2_compare`). Reads files on this computer, sends nothing | Anyone | Claude Code |
-| `matrix-migration` | Local MCP server: MIGRATION's public tools, read only. DME backups (`boot_backup`, `boot_compare`) and cluster M35080 dumps (`m35080_read`, `m35080_compare`). Never prints the VIN | Anyone | Claude Code |
-| `matrix-works` | The Matrix connector, a remote MCP connector to the relay: one entrance for the owner's ACW apps (`https://matrix-mcp.tsunagi.app/mcp/works`, 2026-11-17), beside the public `/mcp/mapping` on the same host. Sign-in and consent are on the M platform (`tsunagi-m.pages.dev`), with an account that may use the connector in a Mainstay (`/mcp/works/m3` for the owner's: bought MOROMI on MESH); the consent page lists each category. Each tool's name carries its category, and the call goes to that app's open tab. **TUNER ACW** (`mapping_*`, twenty-nine tools; `tuner_*` before 2026-11-27): the drive procedure (`mapping_guide`), status, reconnect or release the cable already chosen on that device and switch to MONITORING ACW, the log around a moment (or an earlier run), the whole run and the whole VE map in one answer each, start and stop a log, bring a view to the front, the session's CO-WORK record (read it, write the plan, mark its steps in any order, choose what the screen shows the driver, keep the driver's words, record findings, questions and answers), mark the log, list the saved sessions, open, start and copy one, drop unsaved edits, look RAM up for an observation run, read the open BIN's calibration with the evidence for what a value means, known recipes compared with the open BIN, stage a change on its CALIBRATION tab, SAVE, send to the cloud and bring a session back (a person writes to the car). **MONITORING ACW** (the tools the open tab declares, `monitoring_*`, with `monitoring_guide` answered by the relay): status, fault memories, what each module can be sent and why not, an investigation the owner hands over and its CO-WORK record (the mandate, plans of reads, findings, questions, the owner's words), the moment and the PROBE run, the verification ledger, the screen and a procedure put on it, recording, SAVE and SYNC. Reads reach the car through the tab's gate; a fault clear, an actuator test or another job goes only while the car is parked and after the owner's yes (anyone may stop one, any time), and writes (coding, flashing) are never a tool | Those who have bought MOROMI on MESH and signed in | claude.ai web and mobile chat, Claude Code |
-| `maintenance-works` | Remote MCP connector to the MAINTENANCE WORKS relay (`https://matrix-mcp.tsunagi.app/mcp/maintenance/works`, 2026-11-11). For a store (a Mainstay, GREN BLUE first): the tools are the ones the store admin's E46 /// MAINTENANCE work screen declares (`maintenance_*`, E46 /// MAINTENANCE's contract), with the store's own procedure (`maintenance_guide`) and what it can do (`maintenance_capabilities`) answered by the relay from the screen's last hello, so they work with the screen asleep: the Skills in force, finding the store's cars, the open car's shape, a released page received once and its grid placed, questions and answers, chart rows, link / cycle / delivery-prep / target proposals, adding to and correcting cars, records and plans, confirming on the person's words and going back, selling, returning a kept car and taking a listing down or back to its signed version on the person's words (relay 0.26.0), a job sent to a parked car on the person's words and stopping it, checks, intake-check findings, reading-rule drafts, the screen, a note for a person, parts context and offers, purchase proposals and the public preview. It reads what the store lets its AI see — the VIN, the plate, people's names and contacts and the store's costs included (the operator's decision of 2026-11-14), never sign-in details or keys; rights, versions and signatures (a first listing or one at a new version included) stay with a person on the screen, nothing is deleted, and the relay refuses a tool named for one. Sign-in is on the M platform (`https://tsunagi-m.pages.dev`, later `https://m.tsunagi.app`) with the account the store invited, and the person allows it there for that store (since relay 0.17.0; a connector made before signs in once more). The store's Skills are the store's own and come from the connector, not from this plugin: its server instructions are the safety core every store shares, and its use Skills are served over MCP's Skills extension (`skills/list`, `skill://maintenance/…`; relay 0.23.0). Before plugin 0.11.0 this plugin also carried the Skills `e46-maintenance` and `maintenance-drive`; a copy uploaded to claude.ai stays until it is removed there, so remove those two | Staff of a Mainstay, invited by its admin on the M platform | claude.ai web and mobile chat, Claude Code |
-| `matrix-public` | Skill: the way in to the public tools. It sends the assistant to `about_matrix`, whose `howToUse` is the procedure (which tool for which question, how to take the owner's files, what to relay, that writing to the car happens in the apps), and keeps only the rules for when that cannot be read | Anyone | everywhere |
-| `mapping-drive` | Skill: the way in to talking with a driver by voice while TUNER ACW logs. It sends the assistant to `mapping_guide`, which holds the procedure by topic (the log and the moment, the whole run and VE map, CO-WORK, sessions, calibration, saving and syncing, observation runs, a silent tab), and keeps only the rules for when that cannot be read | The connector's users | everywhere |
-| `monitoring-drive` | Skill: the way in to talking with an owner by voice while MONITORING ACW reads the car. It sends the assistant to `monitoring_guide`, which the tab declares and the relay keeps — the diagnostic cycle and its topics (faults, investigating a symptom, the catalogue, CO-WORK, the moment, the overview, procedures on the screen, tuning, saving, trouble, autonomy) — and keeps only the rules for when that cannot be read | The connector's users | everywhere |
+| Public tools `matrix-mapping`, `matrix-migration` | Anyone, no sign-in | Yes | No: claude.ai does not run local servers |
+| Matrix connector `matrix-works` | Those who have bought MOROMI on MESH and signed in | Yes | Yes, the phone included |
+| MAINTENANCE WORKS connector `maintenance-works` | Staff of a store (a Mainstay), invited by its admin | Yes | Yes |
+| Skills `matrix-public`, `mapping-drive`, `monitoring-drive` | Whoever uses the part they open | Yes | Yes |
 
-Nothing here can connect to the car, write to it or flash it. A person does that on the screen. There is no tool for it.
+Coming from an older version: before 0.9.0 the connector was two (`tuner-works`, `monitoring-works`); before 0.10.0 `mapping-drive` was called `tuner-drive`; before 0.11.0 the plugin also carried the Skills `e46-maintenance` and `maintenance-drive`. A copy left in claude.ai stays until you remove it there, so remove those once `matrix-works` is connected.
 
-## How the local servers start
+## With your AI
 
-`.mcp.json` starts both local servers with `node servers/matrix-mcp.mjs <category>`, which asks npm for the newest matrix-tsunagi and runs `npx --prefix <tmp> -y matrix-tsunagi@<that version> mcp <category>`:
+- **Public tools** (`matrix-mapping`, `matrix-migration`): your AI reads the files you give it and computes from them, on this computer, with no sign-in. The procedure comes from the servers (`about_matrix`), so a new release on npm reaches you at the next start, without a new plugin.
+- **Matrix connector** (`matrix-works`, `https://matrix-mcp.tsunagi.app/mcp/works`): your own AI works together with the ACW app you have open. For those who have bought MOROMI on [MESH](https://m3.tsunagi.app/en/mesh); you sign in and allow it once on the M platform (`tsunagi-m.pages.dev`). One connector for every ACW app: each tool's name starts with its category (`mapping_*`, `monitoring_*`).
+- **MAINTENANCE WORKS connector** (`maintenance-works`, `https://matrix-mcp.tsunagi.app/mcp/maintenance/works`): for a store, the AI works with the store's E46 /// MAINTENANCE work screen. Staff sign in on the M platform with the account the store invited, and allow it for that store. The store's own Skills come from the connector, not from this plugin.
+- **Skills**: only the way in. They send the assistant to the procedure the servers hold (`about_matrix`'s `howToUse`, `mapping_guide`, `monitoring_guide`), so it updates with the tools — a reconnect for the connector, the next start for the public tools.
+- About MOROMI: [MESH](https://m3.tsunagi.app/en/mesh). It is a one-time payment, with no subscription and no renewal.
 
-- **`node`, not `npx`, in `.mcp.json`:** one file serves every OS, and Claude Code on native Windows cannot start `npx` itself (it is `npx.cmd`).
-- **The newest published version, at every start (2026-10-23):** a release on npm reaches owners without a new plugin. What reaches them is still what the operator publishes. Offline, npm's cache answers with the newest version it holds (`--prefer-offline … @latest`).
-- **`--prefix <tmp>`:** inside a checkout of this repository, npm would take the checkout for the package and fail. The server still runs in the owner's working directory, so relative file paths keep their meaning.
-- claude.ai ignores local servers, so the public tools run in Claude Code only. On the phone, the ACW part works.
+## What it can do
 
-Checked on Windows 11 on 2026-10-20: both servers start, list their tools and answer, and stop when Claude Code closes them. `claude --plugin-dir ./plugin mcp list` shows them Connected and the ACW connector waiting for sign-in. Until plugin 0.9.0 (2026-11-18) the ACW part was two connectors, `tuner-works` (`/mcp/mapping/works`) and `monitoring-works` (`/mcp/monitoring/works`); those paths are kept for the migration and serve the same as `/mcp/works`.
+### Public tools, on your files
 
-## What lives where
+- **MAPPING:** read an MSS54HP BIN (`read_bin`) and a drive log, with every reason a sample was left out (`read_log`); correct the VE map from a Testo log (`propose_ve`); propose the rf_korr table (`propose_rfkorr`, experimental, values only). SMG II: identify a file, decode its calibration with an XDF you supply, and compare two (`smg2_image`, `smg2_read`, `smg2_compare`).
+- **MIGRATION, read only:** DME backups (`boot_backup`, `boot_compare`) and cluster M35080 EEPROM backups (`m35080_read`, `m35080_compare`).
+- `about_matrix` on both: what the tools can do and how to use them.
 
-- **The Skills are only the way in,** and should not need to change: read the procedure from the server, and a few rules for when it cannot be read. An uploaded Skill stays as it was until the owner uploads another — 0.7.0 of the relay dropped `tuner_observe` while a 0.3.6 Skill still told the assistant to use it.
-- **The procedure changes with the tools, so it is published with them:** `mapping_guide` on the relay (`bridge/src/guide.ts`, new on a reconnect), `monitoring_guide` from the MONITORING ACW tab itself (its `public/guide/`, declared in its hello and kept by the relay), `maintenance_guide` from the store's work screen (its use Skills, in its hello), and `about_matrix`'s `howToUse` on the public servers (`src/guide.ts`, new on the next start after an npm release). The ACW connectors also serve the same text as Skills over MCP's Skills extension (relay 0.23.0), for a client that reads them.
-- **Facts change with the tools' code:** what each column means, how to read the knock counters, why samples were left out, what each tool returns. They come from the servers' instructions (`src/mcp.ts`, `bridge/src/mcp.ts`), the tools' descriptions and the answers, never from a copy here. A copy here would go stale with the next release.
+### TUNER ACW (`mapping_*`, Matrix connector)
 
-## Changing it
+The drive procedure (`mapping_guide`) and status; reconnect or release the cable already chosen on that device, and switch to MONITORING ACW; the log around a moment, the whole run and the whole VE map; start, stop and mark a log; bring a view to the front; the session's CO-WORK record (the plan and its steps, what the screen shows the driver, the driver's words, findings, questions and answers); list, open, start and copy saved sessions, and drop unsaved edits; look RAM up for an observation run; read the open BIN's calibration with the evidence for what a value means, and known recipes compared with it; stage a change on its CALIBRATION tab, SAVE, send to the cloud and bring a session back. A change, SAVE and the cloud happen only when you confirm by voice.
 
-1. A procedure changes in `bridge/src/guide.ts` or `src/guide.ts`, not here — it then reaches owners without this plugin. Edit the Skills, `.mcp.json` or `servers/matrix-mcp.mjs` only when the way in itself changes.
-2. Bump `version` in `.claude-plugin/plugin.json`.
-3. Check with `claude plugin validate ./plugin` and `claude plugin validate .` (the marketplace), and load it once with `claude --plugin-dir ./plugin mcp list`.
-4. Run `npm run plugin:pack` for a ZIP. Installing from GitHub needs the change on `main`.
+### MONITORING ACW (`monitoring_*`, Matrix connector)
 
-## 日本語
+The tools the open tab declares, with `monitoring_guide`: status, fault memories, what each module can be sent and why not, an investigation you hand over and its CO-WORK record (the mandate, plans of reads, findings, questions, your words), the moment and the PROBE run, the verification ledger, the screen and a procedure put on it, recording, SAVE and SYNC. Reads reach the car through the tab's gate.
 
-BMW E46 M3 の TSUNAGI///M のツールを Claude で使うためのプラグインです。入れ方は [INSTALL.md](../INSTALL.md) にあります。
+### MAINTENANCE WORKS (`maintenance_*`, for stores)
 
-- **パブリック**（誰でも、サインイン不要）：`matrix-mapping` と `matrix-migration` が、PC の上でオーナーのファイルを読んで計算します。どこにも送りません。動くのは Claude Code です。手順はサーバー（`about_matrix` の `howToUse`）が持ち、Skill `matrix-public` はその入口です。npm に新しい版が出ると、次に起動したときから新しい手順になります。
-- **Matrix コネクタ**（MOROMI を仕込んでサインインした方）：コネクタは一つ（`matrix-works`、`/mcp/works`）で、開いている ACW のアプリを、あなたの AI と一緒に動かします。アプリそのものは、どなたでもサインインせずに使えます。道具の名前の頭が分類です。`mapping_*` は TUNER ACW（2026-11-27 より前は `tuner_*`）（キャリブレーションの変更、SAVE、クラウドへの送信と取り込みは、オーナーが声で確認したときだけ。車への書き込みはオーナーが画面で行います）。`monitoring_*` は MONITORING ACW で、故障や読み取りを訊き、任された調査の計画と所見を CO-WORK に書きます（故障消去・作動テストなどを車に送るのは、停車中にオーナーが「いいよ」と言ってからだけで、送ってよいかはタブが決めます。止めるのはいつでも）。サインインと許可は M の土台（`tsunagi-m.pages.dev`）で一度行います（オーナーの ACW は `/mcp/works/m3`）。スマホのアプリでも使えます。運転中の手順は `mapping_guide` と `monitoring_guide` が持ち、Skill `mapping-drive`（前の名前 `tuner-drive`）と `monitoring-drive` はその入口です。手順は、つなぎ直すだけで新しくなります。
+The tools the store's work screen declares: finding the store's cars, the open car, records and plans, proposals, checks and intake findings, reading-rule drafts, the screen, a note for a person, parts context and offers, purchase proposals, the public preview, a job sent to a parked car on the person's words and stopping it. `maintenance_guide` and `maintenance_capabilities` answer even with the screen asleep. Confirming, selling, returning a kept car and listing go only on the person's words.
 
-車への接続と書き込みは、画面で人が行います。
+## Safety
+
+- **Writing to an ECU and flashing it stay with people,** on the app's screen. There is no tool for them, in any part of this plugin.
+- **A new cable is allowed only by a person on the screen.** Through the connector, the AI reconnects or releases a cable the screen already allowed, and switches between ACW apps, when you ask by voice.
+- **A job on a parked car** (a fault clear, an actuator test, a procedure and the like) goes only after the AI reads it back and you say yes. While you drive, the AI only reads. Anyone may stop a job, any time.
+- **MIGRATION only reads,** and never prints the VIN or the DME's identity record, because what a tool returns goes into your conversation with Claude.
+- **MAINTENANCE WORKS:** rights, versions and signatures stay with a person on the screen, nothing is deleted, and the relay refuses a tool named for either.
+
+## How it works
+
+- Matrix computes nothing of its own. The public tools are the M apps' own code, published on npm as [`matrix-tsunagi`](https://www.npmjs.com/package/matrix-tsunagi); the plugin starts the newest version each time. The connectors go to the relay at `matrix-mcp.tsunagi.app`, which passes each call to the app's open tab (or the store's screen).
+- The Skills hold only a few rules for when the server cannot be read; the procedure lives on the servers.
+- For whoever changes the plugin (how the local servers start, what lives where, the steps of a change): [docs/plugin.md](https://github.com/mushitaro/matrix-tsunagi/blob/main/docs/plugin.md). Developing and releasing the package: the repository's [README](https://github.com/mushitaro/matrix-tsunagi#readme).
+
+## Privacy
+
+- **Public tools:** they read files from the paths you give, compute on this computer, and send nothing of them anywhere. At each start the plugin asks the npm registry for the newest version of `matrix-tsunagi`; your files are not part of that.
+- **Matrix connector:** calls and answers pass through the relay's memory to your own open tab, and nothing of them is stored. Sign-in and permission are on the M platform.
+- **MAINTENANCE WORKS:** the AI reads what the store lets it see — the VIN, the plate, people's names and contacts and the store's costs included — and never sign-in details or keys.
+- What a tool returns goes into your conversation with Claude.
+- [Privacy policy, section 11 (Matrix)](https://m3.tsunagi.app/en/privacy-policy#matrix)
+
+## License and credits
+
+MIT, © TSUNAGI. What the npm package bundles, and whose it is: [THIRD-PARTY-NOTICES.md](https://github.com/mushitaro/matrix-tsunagi/blob/main/THIRD-PARTY-NOTICES.md). The XDF definitions are the MS4X Dev Team's; they are not in this plugin.

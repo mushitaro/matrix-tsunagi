@@ -16,6 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
+import { checkPluginReadme } from './check-plugin-readme.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PLUGIN = path.join(ROOT, 'plugin');
@@ -88,6 +89,15 @@ function zip(entries) {
 
 const manifest = JSON.parse(fs.readFileSync(path.join(PLUGIN, '.claude-plugin', 'plugin.json'), 'utf8'));
 
+// claude.ai refuses a plugin whose own description is over 500 characters ("Plugin description must
+// be at most 500 characters", 2026-12-16: 0.12.0's was 940; 0.9.0's 611 had been accepted in October,
+// and `claude plugin validate` lets any length through). Refused here before a ZIP exists.
+{
+    const length = [...(manifest.description ?? '')].length;
+    if (!length) throw new Error('plugin/.claude-plugin/plugin.json has no description');
+    if (length > 500) throw new Error(`plugin/.claude-plugin/plugin.json: the description is ${length} characters; claude.ai accepts at most 500`);
+}
+
 // claude.ai refuses a Skill whose description is over 1,024 characters — and says only "1 error",
 // without which one or why (0.4.0's tuner-drive was 1,730; `claude plugin validate` let it through).
 // Refused here, by name, before a ZIP exists to be uploaded.
@@ -101,6 +111,13 @@ for (const skill of fs.readdirSync(path.join(PLUGIN, 'skills'), { withFileTypes:
 // bin/ to PATH and the admin approval surface does not show it). 0.4.0 and 0.4.1 had the local
 // servers' launcher there; executables go behind mcpServers, hooks or commands instead.
 if (fs.existsSync(path.join(PLUGIN, 'bin'))) throw new Error('plugin/bin/ exists; claude.ai refuses a plugin with a top-level bin/ — put the launcher elsewhere (plugin/servers/)');
+// The README the plugin carries follows TSUNAGI///M's README rules: README.md and README.ja.md, the
+// language switch under the product name, the same sections in the same order (operator, 2026-12-02;
+// plugin/ still had the old one-file form on 2026-12-16). Refused here, by name, before a ZIP exists.
+{
+    const problems = checkPluginReadme(ROOT);
+    if (problems.length) throw new Error(`the plugin's README does not follow the README rules:\n  ${problems.join('\n  ')}`);
+}
 fs.mkdirSync(OUT, { recursive: true });
 
 const all = walk(PLUGIN);
