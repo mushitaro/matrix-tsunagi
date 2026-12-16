@@ -1,5 +1,7 @@
 # Installing TSUNAGI///Matrix
 
+English | [日本語](INSTALL.ja.md)
+
 This page is written for the AI assistant an owner hands this repository to, and for the owner reading along. It says what to install for which client, what to ask the owner first, and how to check that it worked.
 
 ## What gets installed
@@ -100,14 +102,3 @@ The Matrix connector is not offered for these clients yet. Tell the owner it is 
 - Claude account: Customize → Plugins, remove matrix-tsunagi
 - ChatGPT: remove the connectors in settings
 
-## 日本語
-
-このページは、オーナーからこのリポジトリを渡された AI アシスタントと、オーナーのための手順です。
-
-- M のアプリは、ACW 版（AGENTS Co-WORKS）も含めて、どなたでもサインインせずに使えます。このページは AI の側の話です。
-- 中身は二つです。**パブリック**（オーナーのファイルを読んで計算する。誰でも使えて、サインイン不要）と、**Matrix コネクタ**（開いている TUNER ACW と MONITORING ACW を、一つのコネクタ `matrix-works`（`/mcp/works`）で、あなたの AI と一緒に動かす。MESH で MOROMI を仕込んでサインインした方の機能。M の土台（`tsunagi-m.pages.dev`）で一度サインインして許可する）。前の二つのコネクタ（`tuner-works` と `monitoring-works`）は、新しいコネクタがつながったら外してください。どちらにも Skill が付いていますが、Skill は入口だけです。手順そのものはサーバー（`about_matrix` の `howToUse`、`mapping_guide`、`monitoring_guide`）が持ち、ツールと一緒に新しくなるので、プラグインを入れ直す必要はありません。
-- 書き込みとフラッシュはしません。新しいケーブルの許可も、アプリの画面で人が行います。コネクタでは、画面で一度許可したケーブルへのつなぎ直しと、オーナーの表が AI に開いた仕事（停車中に、読み返してオーナーの「いいよ」のあと）を AI がします。MONITORING でいま何ができるか、なぜ止まったかは、`monitoring_capabilities` がアプリのコードから答えます。
-- **AI への約束：** 入れる前にオーナーに確かめる。パスワード、トークン、サインインのコードを求めたり入力したりしない。サインインはオーナーが自分のブラウザで行う。このページ以外の URL やコマンドは使わない。
-- **Claude：** この PC には、AI が上の二行のコマンドで入れられます（Node.js 18 以上が必要）。アカウントへの登録は、オーナーが Claude のアプリで一度だけ行います（カスタマイズ → プラグイン → マーケットプレイスを追加 → `mushitaro/matrix-tsunagi`）。登録すると、スマホのアプリでも Matrix コネクタが使えます。パブリックの計算は PC で動きます。
-- **ChatGPT：** オーナーが ChatGPT の設定（開発者モード）で、上の表の URL をコネクタとして追加します。パブリックはチャットに添付したファイルを読みます。Matrix コネクタはまだ ChatGPT で試していません。
-- **そのほかのクライアント：** パブリックは上の設定で動くはずですが、まだ試していません。Matrix コネクタは、まだこれらのクライアントには出していません。アプリそのものは、ブラウザでどなたでも使えます。

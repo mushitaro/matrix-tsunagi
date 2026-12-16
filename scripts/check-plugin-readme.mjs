@@ -96,12 +96,77 @@ export function checkPluginReadme(root = ROOT) {
     return problems;
 }
 
+// The install guide is kept the same way (2026-12-16): INSTALL.md in English and INSTALL.ja.md in
+// Japanese, the switch line under the title, and the same sections, "##" and "###", in the same order.
+// The Japanese is the same sections written in Japanese, not a summary at the end of the English. Its
+// sections are not the README's, so they are named here, in pairs; a new section goes in both files
+// and in this list.
+const INSTALL_SECTIONS = [
+    ['What gets installed', '入るもの'],
+    ['For the assistant: before you change anything', 'AI へ：何かを変える前に'],
+    ['Claude', 'Claude'],
+    ['ChatGPT', 'ChatGPT'],
+    ['Other clients', 'そのほかのクライアント'],
+    ['Check that it works', '動くか確かめる'],
+    ['Remove it', '外す'],
+];
+const INSTALL_SWITCH = { en: 'English | [日本語](INSTALL.ja.md)', ja: '[English](INSTALL.md) | 日本語' };
+const INSTALL_FILE = { en: 'INSTALL.md', ja: 'INSTALL.ja.md' };
+
+/** Every problem with INSTALL.md and INSTALL.ja.md, as sentences naming the file. */
+export function checkInstallGuide(root = ROOT) {
+    const problems = [];
+    const docs = {};
+    for (const lang of ['en', 'ja']) {
+        const f = INSTALL_FILE[lang];
+        const abs = path.join(root, f);
+        if (!fs.existsSync(abs)) { problems.push(`${f} is missing`); continue; }
+        const lines = fs.readFileSync(abs, 'utf8').replace(/\r\n/g, '\n').split('\n');
+        const title = lines[0]?.startsWith('# ') ? lines[0] : null;
+        if (!title || !title.includes('TSUNAGI///Matrix')) problems.push(`${f} does not start with a "# …" title naming TSUNAGI///Matrix`);
+        const next = lines.slice(1).find(l => l.trim() !== '');
+        if (next?.trim() !== INSTALL_SWITCH[lang]) problems.push(`${f}: the line right under the title must be "${INSTALL_SWITCH[lang]}" (found "${(next ?? '').slice(0, 60)}${(next?.length ?? 0) > 60 ? '…' : ''}")`);
+        // The headings in order, "##" as [name, []] with its "###" names inside.
+        let fenced = false;
+        const h2 = [];
+        for (const l of lines) {
+            if (/^\s*```/.test(l)) fenced = !fenced;
+            else if (!fenced && /^## /.test(l)) h2.push([l.slice(3).trim(), []]);
+            else if (!fenced && /^### /.test(l)) (h2.at(-1)?.[1] ?? []).push(l.slice(4).trim());
+        }
+        if (h2.some(([h]) => h === '日本語')) problems.push(`${f} has a "## 日本語" section; Japanese goes in ${INSTALL_FILE.ja}`);
+        const known = INSTALL_SECTIONS.map(s => s[lang === 'en' ? 0 : 1]);
+        const names = h2.map(([h]) => h);
+        if (names.join('\n') !== known.join('\n')) problems.push(`${f}: the "##" sections must be ${known.map(h => `"${h}"`).join(' → ')} (found ${names.map(h => `"${h}"`).join(' → ')})`);
+        docs[lang] = h2;
+    }
+    if (docs.en && docs.ja) {
+        const en = docs.en.map(([h, sub]) => `${h}: ${sub.length}`);
+        const ja = docs.ja.map(([h, sub]) => `${h}: ${sub.length}`);
+        if (docs.en.length !== docs.ja.length || docs.en.some(([, sub], i) => sub.length !== docs.ja[i]?.[1].length)) {
+            problems.push(`${INSTALL_FILE.en} and ${INSTALL_FILE.ja} have different "###" sections (${en.join(', ')} / ${ja.join(', ')}); they must be the same, in the same order`);
+        }
+    }
+    return problems;
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+    let failed = false;
     const problems = checkPluginReadme();
     if (problems.length) {
         console.error('[plugin README]');
         for (const p of problems) console.error('  FAIL  ' + p);
-        process.exit(1);
+        failed = true;
+    } else {
+        console.log('[plugin README]\n  PASS  plugin/README.md and plugin/README.ja.md: the switch line, the same sections in the same order, reviewed for this version, the Japanese matched to this English');
     }
-    console.log('[plugin README]\n  PASS  plugin/README.md and plugin/README.ja.md: the switch line, the same sections in the same order, reviewed for this version, the Japanese matched to this English');
+    const install = checkInstallGuide();
+    if (install.length) {
+        console.error('[install guide]');
+        for (const p of install) console.error('  FAIL  ' + p);
+        failed = true;
+    } else {
+        console.log('[install guide]\n  PASS  INSTALL.md and INSTALL.ja.md: the switch line, the same "##" and "###" sections in the same order');
+    }
+    if (failed) process.exit(1);
 }

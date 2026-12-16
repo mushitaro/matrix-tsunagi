@@ -15,7 +15,7 @@ claude plugin install matrix-tsunagi@tsunagi
 
 - **Claude Code：** 上の二つのコマンドのあと、Claude Code を起動し直します。パブリックのツールがこの PC で動くので、Node.js 18 以上と npm が要ります。
 - **claude.ai**（Web、デスクトップのアプリ、スマホ）：Claude のアプリで **Customize → Plugins → Add marketplace** を開き、`mushitaro/matrix-tsunagi` を入れて **matrix-tsunagi** をインストールします。アカウントに入れたプラグインは Claude Code には降りてこないので、それぞれに入れます。
-- 一つずつの手順（ご自分で入れるときも、AI に入れてもらうときも）：[INSTALL.md](https://github.com/mushitaro/matrix-tsunagi/blob/main/INSTALL.md)
+- 一つずつの手順（ご自分で入れるときも、AI に入れてもらうときも）：[INSTALL.ja.md](https://github.com/mushitaro/matrix-tsunagi/blob/main/INSTALL.ja.md)
 
 | 部分 | 使える方 | Claude Code | claude.ai |
 |---|---|---|---|

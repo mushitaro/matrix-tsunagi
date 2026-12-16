@@ -22,7 +22,7 @@ npx matrix-tsunagi mapping ve --sample
 
 - 動く所：Node.js 18 以上の入った PC。ChatGPT からは、MAPPING のサーバーにリモートでつなぎます（下）。
 - 要るもの：ファイルだけ。`--sample` はパッケージに入っている練習用のファイルで動きます。ご自分のファイルなら `--bin <file.bin> --log <file.csv>` に替えます。
-- AI アシスタント（Claude、ChatGPT ほか）に入れるときは、[INSTALL.md](INSTALL.md) を AI に渡してください。AI が、自分のクライアントに合うものを入れられるように書いてあります。
+- AI アシスタント（Claude、ChatGPT ほか）に入れるときは、[INSTALL.ja.md](INSTALL.ja.md)（英語は [INSTALL.md](INSTALL.md)）を AI に渡してください。AI が、自分のクライアントに合うものを入れられるように書いてあります。
 
 ## AI と一緒に
 
