@@ -58,6 +58,17 @@ The owner does this in the Claude app (web or desktop): **Customize → Plugins 
 - If the owner already added the connector by its URL, remove that one after the plugin's connector shows as connected. It is the same server.
 - Until 2026-11-18 the connector was two, `tuner-works` and `monitoring-works` (or the URLs ending in `/mcp/mapping/works` and `/mcp/monitoring/works`). Remove those once `matrix-works` is connected: the new one has all their tools.
 
+### Keeping it up to date
+
+A new version of the plugin does not reach an install by itself (measured 2026-12-18: an account that installed 0.5.0 still had 0.5.0 after 0.12.1 was released). Update it in each place it is installed:
+
+| Where | How |
+|---|---|
+| The owner's Claude account | Open the plugin's page (**Customize → Plugins → matrix-tsunagi**) and press **Update**. The version is on that page. |
+| Claude Code on this computer | `claude plugin marketplace update tsunagi`, then `claude plugin update matrix-tsunagi@tsunagi`, then restart Claude Code. |
+
+The procedures the tools follow come from the servers and are current without an update. An update brings the plugin's connectors, Skills and the public tools' version.
+
 ## ChatGPT
 
 ChatGPT keeps its connectors in the owner's ChatGPT account. There is nothing to install on the computer, and the assistant cannot add a connector itself: the owner adds it in ChatGPT's settings. Turn on developer mode, then add a connector by URL.

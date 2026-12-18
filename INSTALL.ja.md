@@ -58,6 +58,17 @@ claude plugin install matrix-tsunagi@tsunagi
 - オーナーがコネクタを URL で足していたときは、プラグインのコネクタがつながったあとで、そちらを外してください。同じサーバーです。
 - 2026-11-18 まで、コネクタは `tuner-works` と `monitoring-works` の二つでした（または `/mcp/mapping/works` と `/mcp/monitoring/works` で終わる URL）。`matrix-works` がつながったら、それらを外してください。新しいコネクタが、その道具を全部持っています。
 
+### 新しい版にする
+
+プラグインの新しい版は、入れた所に自分では届きません（2026-12-18 に確かめました。0.5.0 を入れたアカウントは、0.12.1 を出したあとも 0.5.0 のままでした）。入れた所ごとに上げます。
+
+| どこ | どうする |
+|---|---|
+| オーナーの Claude のアカウント | プラグインのページ（**Customize → Plugins → matrix-tsunagi**）を開き、**更新**（Update）を押します。版はそのページに出ます。 |
+| この PC の Claude Code | `claude plugin marketplace update tsunagi` のあと `claude plugin update matrix-tsunagi@tsunagi` を回し、Claude Code を立ち上げ直します。 |
+
+道具が従う手順はサーバーから届くので、上げなくても新しいままです。上げると、プラグインのコネクタと Skill と、パブリックの道具の版が新しくなります。
+
 ## ChatGPT
 
 ChatGPT は、コネクタをオーナーの ChatGPT のアカウントに置きます。PC に入れるものは無く、AI が自分でコネクタを足すこともできません。オーナーが ChatGPT の設定で足します。開発者モードを入れてから、URL でコネクタを足してください。
