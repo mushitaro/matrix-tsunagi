@@ -55,8 +55,8 @@ The owner does this in the Claude app (web or desktop): **Customize → Plugins 
 
 - After this the connector's tools and both Skills are in the Claude apps, the phone included.
 - The public tools do not run in the Claude apps themselves: they run on a computer, on files there. On the phone, the connector works.
-- If the owner already added the connector by its URL, remove that one after the plugin's connector shows as connected. It is the same server.
-- Until 2026-11-18 the connector was two, `tuner-works` and `monitoring-works` (or the URLs ending in `/mcp/mapping/works` and `/mcp/monitoring/works`). Remove those once `matrix-works` is connected: the new one has all their tools.
+- If the owner already added the connector by its URL, keep it: claude.ai uses it as the plugin's connector and keeps its name (seen 2026-12-18: `matrix-works` showed as the name the owner had given it).
+- Until 2026-11-18 the connector was two, `tuner-works` and `monitoring-works` (or the URLs ending in `/mcp/mapping/works` and `/mcp/monitoring/works`). Updating the plugin does not remove them from the account's list of connectors. Remove those two by hand once `matrix-works` is connected: the new one has all their tools.
 
 ### Keeping it up to date
 
