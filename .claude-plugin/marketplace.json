@@ -8,7 +8,7 @@
         {
             "name": "matrix-tsunagi",
             "source": "./plugin",
-            "description": "The public calculations (MAPPING, MIGRATION) on your own files, one Matrix connector for those who have bought MOROMI (MAPPING ACW and MONITORING ACW), and the MAINTENANCE WORKS connector for stores, with their Skills."
+            "description": "The public calculations (MAPPING, MIGRATION) on your own files, one Matrix connector for those who have bought MOROMI (MAPPING ACW, MONITORING ACW and MIGRATION ACW), and the MAINTENANCE WORKS connector for stores, with their Skills."
         }
     ]
 }

@@ -4,7 +4,7 @@
 [English](README.md) | 日本語
 <!-- END:readme-switch -->
 
-<!-- readme: reviewed 0.5.0, english 40bb4338bffa -->
+<!-- readme: reviewed 0.5.0, english 02f18627b234 -->
 
 TSUNAGI の BMW E46 M3 のツールの計算を、あなたとあなたの AI のために。ライブラリ、コマンド、MCP サーバーで、DME、SMG II、DME のバックアップ、メーターの EEPROM のファイルを、お手元の PC で読みます。車もケーブルも要りません。TSUNAGI///Matrix は、TSUNAGI///M の中で AI とツールをつなぐ接点で、MAPPING と MIGRATION の二つのカテゴリを持ちます。
 
@@ -64,7 +64,7 @@ npm を動かせない AI のために、MAPPING のサーバーはリモート�
 
 ### Claude のプラグイン
 
-[`plugin/`](plugin/README.md) は、両方を一つにしたものです。パブリックの側は、MAPPING と MIGRATION のサーバーをこの PC（Claude Code）で動かし、Skill `matrix-public` が付きます。もう一方は Matrix コネクタ（`/mcp/works`）で、MOROMI を仕込んだ方のものです。開いている ACW 版を、あなたの AI と一緒に動かします。車を記録している TUNER ACW、車を読んでいる MONITORING ACW を、電話からも。Skill `mapping-drive` と `monitoring-drive` が付きます。Skill は入口だけで、手順はサーバー（`about_matrix` の `howToUse`、`mapping_guide`、`monitoring_guide`）が持つので、ツールと一緒に新しくなります。
+[`plugin/`](plugin/README.md) は、両方を一つにしたものです。パブリックの側は、MAPPING と MIGRATION のサーバーをこの PC（Claude Code）で動かし、Skill `matrix-public` が付きます。もう一方は Matrix コネクタ（`/mcp/works`）で、MOROMI を仕込んだ方のものです。開いている ACW 版を、あなたの AI と一緒に動かします。車を記録している TUNER ACW、車を読んでいる MONITORING ACW、机の上のメータを診ている MIGRATION ACW を、電話からも。Skill `mapping-drive`、`monitoring-drive`、`migration-drive` が付きます。Skill は入口だけで、手順はサーバー（`about_matrix` の `howToUse`、`mapping_guide`、`monitoring_guide`、`migration_guide`）が持つので、ツールと一緒に新しくなります。
 
 ### AI アシスタントへ
 

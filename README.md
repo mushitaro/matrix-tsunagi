@@ -64,7 +64,7 @@ For assistants that cannot run npm, the MAPPING server also runs remotely at `ht
 
 ### The Claude plugin
 
-[`plugin/`](plugin/README.md) is one package for both sides. The public side runs the MAPPING and MIGRATION servers on this computer (Claude Code), with the `matrix-public` Skill. The other side is the Matrix connector (`/mcp/works`), for those who have bought MOROMI: your own AI works with the ACW build you have open — TUNER ACW while it logs the car, MONITORING ACW while it reads it — from the phone too, with the `mapping-drive` and `monitoring-drive` Skills. The Skills are only the way in: the procedures come from the servers (`about_matrix`'s `howToUse`, `mapping_guide`, `monitoring_guide`), so they update with the tools.
+[`plugin/`](plugin/README.md) is one package for both sides. The public side runs the MAPPING and MIGRATION servers on this computer (Claude Code), with the `matrix-public` Skill. The other side is the Matrix connector (`/mcp/works`), for those who have bought MOROMI: your own AI works with the ACW build you have open — TUNER ACW while it logs the car, MONITORING ACW while it reads it, MIGRATION ACW while an instrument cluster is on the bench — from the phone too, with the `mapping-drive`, `monitoring-drive` and `migration-drive` Skills. The Skills are only the way in: the procedures come from the servers (`about_matrix`'s `howToUse`, `mapping_guide`, `monitoring_guide`, `migration_guide`), so they update with the tools.
 
 ### For AI assistants
 
