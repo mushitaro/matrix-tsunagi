@@ -128,6 +128,8 @@ ACW 版（AGENTS Co-WORKS）は、どなたでも無償で、サインインせ�
 
 **TSUNAGI///M** は、TSUNAGI が E46 M3（S54 エンジン、MSS54HP DME、SMG II）のために作るツールの家族です。オーナーは [m3.tsunagi.app](https://m3.tsunagi.app) でツールに出会い、AI はここで出会います。Matrix は自分では計算せず、各ツールのコードを、カテゴリごとに AI へ渡します。MAPPING は [MSS54HP CSL CONVERT /// TUNER](https://mss54hp-csl-convert-tuner.tsunagi.app/) と E46M3SMG2 /// MAPPING。MIGRATION は、MSS54HP CSL CONVERT /// BOOT と E46 M35080 /// MIGRATION のバックアップを読みます。
 
+関連する記事：[DMEチューニングも、AIで次のステージへ](https://m3.tsunagi.app/mapping/auto-tuning-loop-architecture)
+
 ### 数はどこから来るか
 
 このパッケージは何も作り直しません。各ツールの公開リポジトリのコードを、サブモジュールが固定したコミットのまま束ねています：
