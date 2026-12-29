@@ -19,7 +19,7 @@ declare const __M35080_COMMIT__: string;
 export const COMMANDS = [
     {
         command: `matrix-tsunagi mapping definition <${DEFINITION_FILE_NAME}>`,
-        answers: `Keeps the MSS54HP calibration definition on this computer, once. bin, ve, rfkorr, and log with --bin need it. The owner downloads it from its author (${DEFINITION_SOURCE_URL}); it is not shipped here and never fetched. --xdf <file> gives it for one command instead.`,
+        answers: `Keeps the MSS54HP calibration definition on this computer, once. bin, ve, rfkorr, and log with --bin need it. The owner downloads it from its author (${DEFINITION_SOURCE_URL}); it is not shipped here and never fetched. --xdf <file> gives it for one command instead. On a computer that already ran version 0.5 or earlier, that copy answers until one is set (the answer then has a notice).`,
         stage: 'stable',
         writesFile: true,
     },

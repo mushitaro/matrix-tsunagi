@@ -22,7 +22,8 @@ const GOLDEN = fs.readFileSync(path.join(root, 'vendor', 'tuner', 'scripts', 've
 const { dist, xdf, env } = underTest();
 const home = fs.mkdtempSync(path.join(os.tmpdir(), 'matrix-tsunagi-mcp-home-'));
 process.on('exit', () => fs.rmSync(home, { recursive: true, force: true }));
-const transport = new StdioClientTransport({ command: process.execPath, args: [path.join(dist, 'cli.js'), 'mcp', 'mapping'], stderr: 'pipe', env: { ...env, MATRIX_TSUNAGI_HOME: home } });
+const transport = new StdioClientTransport({ command: process.execPath, args: [path.join(dist, 'cli.js'), 'mcp', 'mapping'], stderr: 'pipe', // Nor an earlier version of the package on this computer to answer instead (verify:own-computers).
+    env: { ...env, MATRIX_TSUNAGI_HOME: home, HOME: home, USERPROFILE: home, LOCALAPPDATA: home, npm_config_cache: home } });
 const client = new Client({ name: 'verify-mcp', version: '0' });
 await client.connect(transport);
 const parse = (res) => JSON.parse(res.content[0].text);

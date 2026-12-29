@@ -174,7 +174,7 @@ export const STAGE_NOTE = {
 
 /** What set_definition and `mapping definition` answer. */
 export const DEFINITION_KEPT = (kept: { edition: string; path: string }) => ({
-    summary: `The calibration definition (CSL 0401 ${kept.edition}) is set. It is kept on this computer and used from now on; nothing was sent anywhere. / 較正の定義（CSL 0401 ${kept.edition}）をセットしました。この PC に残り、次からはそのまま使います。どこにも送っていません。`,
+    summary: `The calibration definition (CSL 0401 ${kept.edition}) is set. It is kept on this computer and used from now on. / 較正の定義（CSL 0401 ${kept.edition}）をセットしました。この PC に残り、次からはそのまま使います。`,
     edition: kept.edition,
     path: kept.path,
 });

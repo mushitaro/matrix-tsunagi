@@ -22,7 +22,7 @@ npx matrix-tsunagi mapping ve --sample
 ```
 
 - Runs on: a computer with Node.js 18 or later. ChatGPT reaches the MAPPING server remotely instead (below).
-- Needs: only files. Reading a DME BIN also needs the calibration definition, which is karter16's work and is not in this package: download [`CSL_0401_Karter16_v3_6_publish.xdf`](https://github.com/karter16/CSL_0401_Binary_Disassembly_Notes/tree/master/XDF) yourself (open it there, then "Download raw file") and set it once with the first line above. It stays on your computer.
+- Needs: only files. Reading a DME BIN also needs the calibration definition, which is karter16's work and is not in this package: download [`CSL_0401_Karter16_v3_6_publish.xdf`](https://github.com/karter16/CSL_0401_Binary_Disassembly_Notes/tree/master/XDF) yourself (open it there, then "Download raw file") and set it once with the first line above. It stays on your computer. If you used version 0.5 or earlier through the plugin, that copy goes on answering until you set it.
 - `--sample` runs on the practice files shipped in the package; replace it with `--bin <file.bin> --log <file.csv>` for your own.
 - To install it for an AI assistant (Claude, ChatGPT and others), hand it [INSTALL.md](INSTALL.md): it is written so the assistant installs what fits its client.
 
@@ -184,11 +184,11 @@ cd matrix-tsunagi && npm install && npm run verify
 Releases follow TSUNAGI///M's `tsunagi-m-release`.
 <!-- END:readme-release -->
 
-The npm package also carries the MIGRATION server's own name for the MCP Registry ([`packages/migration`](packages/migration/README.md)). `prepublishOnly` runs `npm run verify`, then stops unless this computer keeps the calibration definition: the plugin runs the newest published version at once, on this computer too.
+The npm package also carries the MIGRATION server's own name for the MCP Registry ([`packages/migration`](packages/migration/README.md)). `prepublishOnly` runs `npm run verify`. Where each computer gets the calibration definition, and what happens on one that has none yet: [docs/definition.md](docs/definition.md).
 
 ## Privacy
 
-Run on your computer, nothing is sent anywhere: files are read from the paths you give, and the only one kept is the calibration definition you set, in `.matrix-tsunagi` in your home folder. The remote MAPPING server downloads a file from the temporary link the assistant gives it, computes in memory, returns the result and keeps nothing. Through the Matrix connector, calls and answers pass through the relay's memory to your own open tab, and nothing of them is stored. [Privacy policy, section 11 (Matrix)](https://m3.tsunagi.app/en/privacy-policy#matrix)
+Run on your computer, nothing of yours is sent anywhere: files are read from the paths you give, and the only one kept is the calibration definition you set, in `.matrix-tsunagi` in your home folder. The remote MAPPING server downloads a file from the temporary link the assistant gives it, computes in memory, returns the result and keeps nothing. Through the Matrix connector, calls and answers pass through the relay's memory to your own open tab, and nothing of them is stored. [Privacy policy, section 11 (Matrix)](https://m3.tsunagi.app/en/privacy-policy#matrix)
 
 ## License and credits
 

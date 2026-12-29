@@ -8,7 +8,7 @@
  *   - `apply` appears only on results that would have to be written to the car.
  *   - The relayed words stay true when paraphrased: MOROMI is one-time, and a MILESTONE is a wish on
  *     record, never a promise of a release (terms of service §3).
- *   - Nothing reaches the network, and the CSV parser is the version the app locks.
+ *   - Nothing reaches the network but a definition the owner asks their account for, and the CSV parser is the version the app locks.
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -124,6 +124,7 @@ console.log('\n[nothing leaves the machine]');
 const bundles = [path.join(root, 'dist', 'cli.js'), ...fs.readdirSync(path.join(root, 'dist', 'chunks')).filter(f => f.endsWith('.js')).map(f => path.join(root, 'dist', 'chunks', f))];
 const netApi = /\bfetch\(|XMLHttpRequest|https?\.request\(|new WebSocket\(|net\.connect\(|dgram\./g;
 const stray = [];
+const account = new Set();
 for (const f of bundles) {
     const s = fs.readFileSync(f, 'utf8');
     for (const m of s.matchAll(netApi)) {
@@ -131,10 +132,13 @@ for (const f of bundles) {
         // hands it a string, and Node has no XMLHttpRequest to begin with.
         const before = s.slice(Math.max(0, m.index - 1500), m.index);
         if (m[0] === 'XMLHttpRequest' && /function NetworkStreamer\(/.test(before)) continue;
+        // The one call out: the account's definition, only when the owner asks for it (account.ts).
+        const section = [...s.slice(0, m.index).matchAll(/^\/\/ ((?:src|vendor|node_modules)\/\S+)$/gm)].at(-1)?.[1];
+        if (m[0] === 'fetch(' && section === 'src/material/account.ts') { account.add(path.basename(f)); continue; }
         stray.push(`${path.basename(f)}@${m.index}: ${m[0]}`);
     }
 }
-check('no network call in the bundles', stray.length === 0, stray.join('; '));
+check('no network call in the bundles, but the account\'s definition', account.size > 0 && stray.length === 0, stray.join('; '));
 const parserSrc = fs.readFileSync(path.join(root, 'vendor', 'tuner', 'src', 'lib', 'log-engine', 'parser.ts'), 'utf8');
 check('TUNER\'s parser never asks papaparse to download', !/download\s*:\s*true/.test(parserSrc));
 

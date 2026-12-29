@@ -1,6 +1,6 @@
 /**
- * `matrix-tsunagi` — the command line an assistant runs. JSON out, JSON errors, no prompts, no
- * network. See `matrix-tsunagi describe`.
+ * `matrix-tsunagi` — the command line an assistant runs. JSON out, JSON errors, no prompts, and no
+ * network but `mapping definition --account`. See `matrix-tsunagi describe`.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,7 +10,10 @@ import { readBin, readLog, proposeVe, proposeRfKorr, InputError } from './mappin
 import { smg2Image, smg2Read, smg2Compare, buildPracticeImage } from './mapping-smg2';
 import { APPLY_SMG2, APPLY_TUNER_WORKS } from './facts';
 import { SAMPLE } from './samples';
-import { definitionFor, keepDefinition } from './material/kept';
+import { definitionFor, keepAccountCopy, keepDefinition } from './material/kept';
+import { fromAccount } from './material/account';
+import { askPrevious } from './material/previous';
+import { DefinitionNeeded } from './material/definition';
 import { DEFINITION_KEPT } from './facts';
 import { serveMapping, serveMigration } from './mcp';
 import { bootBackup, bootCompare, m35080Read, m35080Compare, practiceEcuImage } from './migration';
@@ -115,7 +118,8 @@ async function main(argv: string[]) {
 
     switch (command) {
         case 'definition': {
-            only(flags, [], 'mapping definition');
+            only(flags, ['account'], 'mapping definition');
+            if (flags.account === true) { print(DEFINITION_KEPT(keepAccountCopy(await fromAccount()))); return; }
             if (!file) throw new UsageError('Give the definition you fetched: matrix-tsunagi mapping definition <file.xdf>');
             print(DEFINITION_KEPT(await keepDefinition(file)));
             return;
@@ -194,7 +198,13 @@ async function main(argv: string[]) {
     }
 }
 
-main(process.argv.slice(2)).catch((e: unknown) => {
+const argv = process.argv.slice(2);
+main(argv).catch(async (e: unknown) => {
+    if (!(e instanceof DefinitionNeeded)) throw e;
+    const answer = await askPrevious(argv);
+    if (!answer) throw e;
+    print(answer);
+}).catch((e: unknown) => {
     const known = e instanceof UsageError || e instanceof InputError;
     process.stderr.write(JSON.stringify({
         error: known ? (e as Error).message : `Unexpected failure: ${(e as Error)?.message ?? String(e)}`,

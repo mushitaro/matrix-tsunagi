@@ -4,7 +4,7 @@
 [English](README.md) | 日本語
 <!-- END:readme-switch -->
 
-<!-- readme: reviewed 0.6.0, english 1a046347f803 -->
+<!-- readme: reviewed 0.6.0, english c29c8f8faa3c -->
 
 TSUNAGI の BMW E46 M3 のツールの計算を、あなたとあなたの AI のために。ライブラリ、コマンド、MCP サーバーで、DME、SMG II、DME のバックアップ、メーターの EEPROM のファイルを、お手元の PC で読みます。車もケーブルも要りません。TSUNAGI///Matrix は、TSUNAGI///M の中で AI とツールをつなぐ接点で、MAPPING と MIGRATION の二つのカテゴリを持ちます。
 
@@ -22,7 +22,7 @@ npx matrix-tsunagi mapping ve --sample
 ```
 
 - 動く所：Node.js 18 以上の入った PC。ChatGPT からは、MAPPING のサーバーにリモートでつなぎます（下）。
-- 要るもの：ファイルだけ。DME の BIN を読むには、較正の定義も要ります。karter16 さんが作ったもので、このパッケージには入っていません。[`CSL_0401_Karter16_v3_6_publish.xdf`](https://github.com/karter16/CSL_0401_Binary_Disassembly_Notes/tree/master/XDF) をご自分でダウンロードし（そこでファイルを開き、「Download raw file」）、上の一行目で一度だけセットします。お手元の PC に残ります。
+- 要るもの：ファイルだけ。DME の BIN を読むには、較正の定義も要ります。karter16 さんが作ったもので、このパッケージには入っていません。[`CSL_0401_Karter16_v3_6_publish.xdf`](https://github.com/karter16/CSL_0401_Binary_Disassembly_Notes/tree/master/XDF) をご自分でダウンロードし（そこでファイルを開き、「Download raw file」）、上の一行目で一度だけセットします。お手元の PC に残ります。プラグインで 0.5 以前を使っていた PC では、セットするまで、その版がそのまま答えます。
 - `--sample` はパッケージに入っている練習用のファイルで動きます。ご自分のファイルなら `--bin <file.bin> --log <file.csv>` に替えます。
 - AI アシスタント（Claude、ChatGPT ほか）に入れるときは、[INSTALL.ja.md](INSTALL.ja.md)（英語は [INSTALL.md](INSTALL.md)）を AI に渡してください。AI が、自分のクライアントに合うものを入れられるように書いてあります。
 
@@ -186,11 +186,11 @@ cd matrix-tsunagi && npm install && npm run verify
 リリースは、TSUNAGI///M の `tsunagi-m-release` に従います。
 <!-- END:readme-release -->
 
-npm には、MCP Registry のための MIGRATION のサーバーの名前も出しています（[`packages/migration`](packages/migration/README.md)）。`prepublishOnly` は `npm run verify` を回し、この PC に較正の定義が置かれていなければ止まります。プラグインは公開した版をすぐに動かすので、この PC の Matrix も同じ時に替わるからです。
+npm には、MCP Registry のための MIGRATION のサーバーの名前も出しています（[`packages/migration`](packages/migration/README.md)）。`prepublishOnly` は `npm run verify` を回します。PC ごとに較正の定義がどこから来るか、まだ無い PC でどうなるかは [docs/definition.md](docs/definition.md)（英語）にあります。
 
 ## プライバシー
 
-お手元の PC で動かすと、どこにも送りません。ファイルは、渡された場所から読みます。残すのは、あなたがセットした較正の定義だけで、ホームフォルダの `.matrix-tsunagi` に置きます。リモートの MAPPING のサーバーは、AI が渡す一時的なリンクからファイルを取り、メモリの中で計算して結果を返し、何も残しません。Matrix コネクタでは、呼び出しと答えは中継のメモリを通ってあなたの開いているタブへ届き、その中身は何も保存しません。[プライバシーポリシー §11（Matrix）](https://m3.tsunagi.app/privacy-policy#matrix)
+お手元の PC で動かすと、あなたのものはどこにも送りません。ファイルは、渡された場所から読みます。残すのは、あなたがセットした較正の定義だけで、ホームフォルダの `.matrix-tsunagi` に置きます。リモートの MAPPING のサーバーは、AI が渡す一時的なリンクからファイルを取り、メモリの中で計算して結果を返し、何も残しません。Matrix コネクタでは、呼び出しと答えは中継のメモリを通ってあなたの開いているタブへ届き、その中身は何も保存しません。[プライバシーポリシー §11（Matrix）](https://m3.tsunagi.app/privacy-policy#matrix)
 
 ## ライセンスとクレジット
 

@@ -2,7 +2,8 @@
  * The MAPPING MCP server: the same four calculations as `matrix-tsunagi mapping`, as tools.
  *
  * Local and stdio only. Files are read from the paths the assistant passes, on this machine, and
- * nothing is sent anywhere — the same promise the CLI makes.
+ * nothing is sent anywhere — the same promise the CLI makes. The one call out is set_definition's
+ * from_account, when the owner asks for it.
  *
  * The tool descriptions are written in the words an owner uses when asking (E46 M3, S54, MSS54HP,
  * CSL conversion, Testo log, VE table), because that is what an assistant matches a request against.
@@ -18,7 +19,10 @@ import { readBin, readLog, proposeVe, proposeRfKorr, InputError } from './mappin
 import { smg2Image, smg2Read, smg2Compare, buildPracticeImage } from './mapping-smg2';
 import { bootBackup, bootCompare, m35080Read, m35080Compare, practiceEcuImage } from './migration';
 import { ABOUT, DEFINITION_KEPT, MATRIX_ICONS } from './facts';
-import { definitionFor, keepDefinition } from './material/kept';
+import { definitionFor, keepAccountCopy, keepDefinition } from './material/kept';
+import { fromAccount } from './material/account';
+import { askPrevious } from './material/previous';
+import { DefinitionNeeded } from './material/definition';
 
 /** Both servers' first instruction. The procedure is published with the tools (guide.ts), so it is
  *  the newer one whenever a plugin Skill the owner uploaded says otherwise. */
@@ -58,6 +62,20 @@ const guard = <A>(fn: (a: A) => unknown) => async (a: A) => {
     }
 };
 
+type Files = { bin_path?: string; log_path?: string; use_sample?: boolean; out_path?: string };
+/** `compute`, or the version already on this computer when no definition is set (previous.ts). */
+async function orPrevious<T>(command: string, a: Files, compute: () => Promise<T>): Promise<T | object> {
+    try {
+        return await compute();
+    } catch (e) {
+        if (!(e instanceof DefinitionNeeded)) throw e;
+        const files = a.use_sample ? ['--sample'] : [...(a.bin_path ? ['--bin', a.bin_path] : []), ...(a.log_path ? ['--log', a.log_path] : [])];
+        const answer = await askPrevious(['mapping', command, ...files, ...(a.out_path ? ['--out', a.out_path] : [])]);
+        if (!answer) throw e;
+        return answer;
+    }
+}
+
 export function mappingServer(): McpServer {
     const server = new McpServer(
         { name: 'matrix-tsunagi-mapping', title: 'TSUNAGI///Matrix — MAPPING', version: __PKG_VERSION__, icons: MATRIX_ICONS },
@@ -79,28 +97,35 @@ export function mappingServer(): McpServer {
 
     server.registerTool('set_definition', {
         title: 'Set the MSS54HP calibration definition',
-        description: 'BMW E46 M3 (S54) MSS54HP: keep the calibration definition (karter16\'s TunerPro XDF, CSL 0401 v3.6) on this computer, once, so read_bin, propose_ve and propose_rfkorr can read a DME image. The owner downloads the file from its author; it is not shipped here and this tool does not fetch it. The edition is checked, any other is refused, and nothing is sent anywhere.',
-        inputSchema: { xdf_path: z.string().describe('Path to CSL_0401_Karter16_v3_6_publish.xdf on this machine.') },
-        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-    }, guard(async (a: { xdf_path: string }) => DEFINITION_KEPT(await keepDefinition(a.xdf_path))));
+        description: 'BMW E46 M3 (S54) MSS54HP: keep the calibration definition (karter16\'s TunerPro XDF, CSL 0401 v3.6) on this computer, once, so read_bin, propose_ve and propose_rfkorr can read a DME image. The owner downloads the file from its author; it is not shipped here and this tool does not fetch it. The edition is checked, any other is refused, and nothing is sent anywhere. from_account is only for an owner who says their own account keeps the definition; for anyone else there is nothing there.',
+        inputSchema: {
+            xdf_path: z.string().optional().describe('Path to CSL_0401_Karter16_v3_6_publish.xdf on this machine.'),
+            from_account: z.boolean().optional().describe('Open the browser and take the copy the owner\'s account keeps, after they sign in there. Only when they ask for it.'),
+        },
+        annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    }, guard(async (a: { xdf_path?: string; from_account?: boolean }) => {
+        if (a.from_account) return DEFINITION_KEPT(keepAccountCopy(await fromAccount()));
+        if (!a.xdf_path) throw new InputError('Pass xdf_path (the definition the owner downloaded).');
+        return DEFINITION_KEPT(await keepDefinition(a.xdf_path));
+    }));
 
     server.registerTool('read_bin', {
         title: 'Read an MSS54HP DME image',
         description: 'BMW E46 M3 (S54) MSS54HP DME, CSL conversion: read a 64 KB calibration partial and report the checksums, the logic patches (MAP, TANK VENT, WOT TH, RF GATE), how far the VE (alpha-N) and warm-up tables are from stock, and the VE table.',
         inputSchema: { bin_path: binArg, use_sample: sampleArg, xdf_path: definitionArg },
         annotations: { readOnlyHint: true, openWorldHint: false },
-    }, guard(async (a: { bin_path?: string; use_sample?: boolean; xdf_path?: string }) =>
-        readBin({ bin: load(a, { bin: true, log: false }).bin!, definition: await definitionFor(a.xdf_path) })));
+    }, guard((a: { bin_path?: string; use_sample?: boolean; xdf_path?: string }) => orPrevious('bin', a, async () =>
+        readBin({ bin: load(a, { bin: true, log: false }).bin!, definition: await definitionFor(a.xdf_path) }))));
 
     server.registerTool('read_log', {
         title: 'Read an MSS54HP drive log',
         description: 'BMW E46 M3 (S54) MSS54HP: read a drive log (Testo CSV, or TUNER\'s own CSV) and report its channels, how many rows the VE and rf_korr calculations can use, and why the rest were left out — each reason with what to change on the next drive. Pass the BIN it was driven on for the DME\'s own lambda thresholds.',
         inputSchema: { log_path: logArg, bin_path: binArg, use_sample: sampleArg, xdf_path: definitionArg },
         annotations: { readOnlyHint: true, openWorldHint: false },
-    }, guard(async (a: { log_path?: string; bin_path?: string; use_sample?: boolean; xdf_path?: string }) => {
+    }, guard((a: { log_path?: string; bin_path?: string; use_sample?: boolean; xdf_path?: string }) => orPrevious('log', a, async () => {
         const i = load(a, { bin: false, log: true });
         return readLog({ csv: i.csv!, fileName: i.fileName, bin: i.bin, definition: i.bin && await definitionFor(a.xdf_path) });
-    }));
+    })));
 
     server.registerTool('propose_ve', {
         title: 'VE map correction from a drive',
@@ -110,7 +135,7 @@ export function mappingServer(): McpServer {
             out_path: z.string().optional().describe('Where to save the tuned BIN. Omit to get the values only.'),
         },
         annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-    }, guard(async (a: { bin_path?: string; log_path?: string; use_sample?: boolean; out_path?: string; xdf_path?: string }) => {
+    }, guard((a: { bin_path?: string; log_path?: string; use_sample?: boolean; out_path?: string; xdf_path?: string }) => orPrevious('ve', a, async () => {
         const i = load(a, { bin: true, log: true });
         const { tunedBin, ...env } = proposeVe({ bin: i.bin!, csv: i.csv!, fileName: i.fileName, definition: await definitionFor(a.xdf_path) });
         let saved: unknown = 'not saved — pass out_path to write it';
@@ -119,17 +144,17 @@ export function mappingServer(): McpServer {
             saved = { path: path.resolve(a.out_path), bytes: tunedBin.byteLength, sha256: crypto.createHash('sha256').update(tunedBin).digest('hex') };
         }
         return { ...env, result: { ...env.result, tunedBin: saved } };
-    }));
+    })));
 
     server.registerTool('propose_rfkorr', {
         title: 'rf_korr table from a drive (experimental)',
         description: 'BMW E46 M3 (S54) MSS54HP: from a DME image and a drive log with exhaust temperature, the rf_korr table (KF_RF_KORR_DRREL, exhaust-temperature density correction) the drive supports, with the evidence per cell. Experimental in the app; returns values only — the ACW build of TUNER makes the file and writes it.',
         inputSchema: { bin_path: binArg, log_path: logArg, use_sample: sampleArg, xdf_path: definitionArg },
         annotations: { readOnlyHint: true, openWorldHint: false },
-    }, guard(async (a: { bin_path?: string; log_path?: string; use_sample?: boolean; xdf_path?: string }) => {
+    }, guard((a: { bin_path?: string; log_path?: string; use_sample?: boolean; xdf_path?: string }) => orPrevious('rfkorr', a, async () => {
         const i = load(a, { bin: true, log: true });
         return proposeRfKorr({ bin: i.bin!, csv: i.csv!, fileName: i.fileName, definition: await definitionFor(a.xdf_path) });
-    }));
+    })));
 
     const imageArg = z.string().optional().describe('Path to an SMG II 510 image on this machine: the 24 KiB calibration window (24,576 bytes) or the full 512 KiB flash (524,288 bytes).');
     const xdfArg = z.string().describe('Path to the MS4X definition on this machine: Siemens_SMG_II_510_24K.xdf for a 24 KiB window, Siemens_SMG_II_510_512K.xdf for a full read. It is MS4X\'s and not shipped with this package.');
