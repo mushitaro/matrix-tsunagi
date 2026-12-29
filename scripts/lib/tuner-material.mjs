@@ -4,8 +4,14 @@
  *
  * An esbuild plugin and not an edit of vendor/tuner, because a bundle has to come from a public
  * commit. Every replacement names the text it expects and how often; when a moved pin changes that
- * text the build stops, rather than shipping an address or missing a new one. Once TUNER itself
- * looks these up by name, this file goes.
+ * text the build stops, rather than shipping an address or missing a new one.
+ *
+ * TUNER looks its addresses up by name from its PR 17 on (src/lib/material/addresses.ts,
+ * setAddresses). When that is merged and the pin moves to it, ADDRESSES and its line in EDITS go:
+ * put TUNER's noAddresses.ts in the place of includedAddresses.ts, and fill the table with
+ * setAddresses(addressesFromGraph(graph)) where the definition is opened. The scalings in parser.ts
+ * and patcher.ts and the item catalogue are still written out there, so those replacements stay
+ * until TUNER looks them up too.
  */
 import fs from 'node:fs';
 import path from 'node:path';

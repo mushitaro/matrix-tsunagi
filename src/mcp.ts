@@ -100,7 +100,7 @@ export function mappingServer(): McpServer {
         description: 'BMW E46 M3 (S54) MSS54HP: keep the calibration definition (karter16\'s TunerPro XDF, CSL 0401 v3.6) on this computer, once, so read_bin, propose_ve and propose_rfkorr can read a DME image. The owner downloads the file from its author; it is not shipped here and this tool does not fetch it. The edition is checked, any other is refused, and nothing is sent anywhere. from_account is only for an owner who says their own account keeps the definition; for anyone else there is nothing there.',
         inputSchema: {
             xdf_path: z.string().optional().describe('Path to CSL_0401_Karter16_v3_6_publish.xdf on this machine.'),
-            from_account: z.boolean().optional().describe('Open the browser and take the copy the owner\'s account keeps, after they sign in there. Only when they ask for it.'),
+            from_account: z.boolean().optional().describe('Open the browser and take the copy the owner\'s account keeps, after they sign in there and press the one link on the page (ask them to press it once; it waits five minutes). Only when they ask for it.'),
         },
         annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     }, guard(async (a: { xdf_path?: string; from_account?: boolean }) => {

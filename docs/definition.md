@@ -14,14 +14,16 @@ The npm package carries no address, scaling or description of the DME calibratio
 
 ## The account's copy
 
-TUNER's ACW build keeps the definition for the accounts named on its server (`OWN_DEVICE_ACCOUNTS`) and for nobody else. `set_definition` with `from_account: true`, or `mapping definition --account`, brings that copy to a computer: the browser opens, the person is signed in there or signs in, and the copy arrives. Once per computer. Nobody else receives it: every other account gets a 404, and holding `owner_preview` is not enough.
+TUNER's ACW build keeps the definition for the accounts named on its server (`OWN_DEVICE_ACCOUNTS`) and for nobody else. `set_definition` with `from_account: true`, or `mapping definition --account`, brings that copy to a computer: the browser opens, the person is signed in there or signs in, presses the one link on the page, and the copy arrives. Once per computer. Nobody else receives it: every other account gets a 404, and holding `owner_preview` is not enough.
 
 The contract with TUNER's `GET /api/definitions/handoff`:
 
 | Leg | Request | Answer |
 |---|---|---|
-| Browser | `?port=<1024–65535>&challenge=<base64url SHA-256 of the verifier>` | Not signed in: the gate's sign-in, then back here once. Not named: 404. Named: 302 to `http://127.0.0.1:<port>/?code=<code>` |
-| Program | headers `x-handoff-code`, `x-handoff-verifier` | `{ revision, sha256, jsonGz }`: the graph, gzipped, base64; `sha256` is of the JSON. 404 for a code that is wrong, older than two minutes, or without its verifier, and for an account no longer named |
+| Browser | `?port=<1024–65535>&challenge=<base64url SHA-256 of the verifier>` | Not signed in: the gate's sign-in, then back here once. Not named: 404. Named: a page with one link, to `http://127.0.0.1:<port>/?code=<code>`, for the person to press |
+| Program | headers `x-handoff-code`, `x-handoff-verifier` (43–128 characters of RFC 7636; this package sends 43) | `{ revision, sha256, jsonGz }`: the graph, gzipped, base64; `sha256` is of the JSON. 404 for a code that is wrong, older than two minutes, or without its verifier, and for an account no longer named |
+
+The press is there because any program on the computer can open that address; without it, one could have the copy with nobody asking. For the same reason a code that brings nothing does not end the wait: the program listens until a whole copy arrives, or five minutes pass.
 
 The program keeps the copy and no credential. A corrected definition is a new revision there, and reaches a computer when it is asked for again.
 

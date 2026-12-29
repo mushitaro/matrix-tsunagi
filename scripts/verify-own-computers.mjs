@@ -89,22 +89,27 @@ const server = http.createServer((req, res) => {
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const origin = `http://127.0.0.1:${server.address().port}`;
 let opened;
-const browser = (code) => (url) => {
+const statuses = [];
+/** Presses the page's link with each code in turn. */
+const browser = (...codes) => async (url) => {
     opened = new URL(url);
     state.challenge = opened.searchParams.get('challenge');
-    if (code) void fetch(`http://127.0.0.1:${opened.searchParams.get('port')}/?code=${code}`);
+    for (const code of codes) statuses.push((await fetch(`http://127.0.0.1:${opened.searchParams.get('port')}/?code=${code}`)).status);
 };
 const refusal = async (f) => { try { await f(); return ''; } catch (e) { return e.message; } };
 
-check('an account that is not named gets nothing', /did not arrive/.test(await refusal(() => { state.named = false; return m.fromAccount(origin, browser('c0de')); })));
+check('an account that is not named gets nothing', /did not arrive/.test(await refusal(() => { state.named = false; return m.fromAccount(origin, browser('c0de'), 500); })));
 state.named = true;
-check('a wrong code gets nothing', /did not arrive/.test(await refusal(() => m.fromAccount(origin, browser('other')))));
-check('a sign-in nobody finishes ends by itself', /No sign-in/.test(await refusal(() => m.fromAccount(origin, browser(''), 50))));
+check('a wrong code gets nothing', /did not arrive/.test(await refusal(() => m.fromAccount(origin, browser('other'), 500))));
+check('a link nobody presses ends by itself', /not pressed/.test(await refusal(() => m.fromAccount(origin, browser(), 50))));
 state.damaged = true;
-check('a copy damaged on the way is refused', /damaged/.test(await refusal(() => m.fromAccount(origin, browser('c0de')))));
+check('a copy damaged on the way is refused', /damaged/.test(await refusal(() => m.fromAccount(origin, browser('c0de'), 1500))));
 state.damaged = false;
 check('after all of that, nothing is kept', !fs.existsSync(m.accountPath()));
-const copy = await m.fromAccount(origin, browser('c0de'));
+statuses.length = 0;
+const copy = await m.fromAccount(origin, browser('other', 'not%20a%20code', 'c0de'));
+await new Promise(r => setTimeout(r, 50));
+check('codes that bring nothing do not end the wait: the right one after them is taken', statuses.join() === '502,404,200', statuses.join());
 check('the browser is given the port and the challenge, and never the verifier', opened.pathname === '/api/definitions/handoff' && [...opened.searchParams.keys()].join() === 'port,challenge');
 m.keepAccountCopy(copy);
 await new Promise(r => { server.close(r); server.closeAllConnections(); });
