@@ -44,6 +44,8 @@ claude plugin marketplace add mushitaro/matrix-tsunagi
 claude plugin install matrix-tsunagi@tsunagi
 ```
 
+Reading a DME BIN needs one more file, once: karter16's calibration definition, `CSL_0401_Karter16_v3_6_publish.xdf`. It is not shipped, and the assistant does not fetch it. The owner downloads it from [its author](https://github.com/karter16/CSL_0401_Binary_Disassembly_Notes/tree/master/XDF) (open the file there, then "Download raw file") and says where it was saved; the assistant hands that path to `set_definition`. It stays on this computer through every later version. Without it, the other public tools work, and the ones that need it say so.
+
 Then restart Claude Code and open `/mcp`:
 
 - `matrix-mapping` and `matrix-migration` are **Connected**. These are the public tools. They read files from the paths the owner gives and send nothing anywhere.
@@ -104,7 +106,7 @@ The Matrix connector is not offered for these clients yet. Tell the owner it is 
 ## Check that it works
 
 - Ask: "What can TSUNAGI///Matrix do?" The assistant calls `about_matrix`.
-- Ask for the VE correction on the practice files. The assistant calls `propose_ve` with `use_sample: true`. The result says it is practice data.
+- Ask for the VE correction on the practice files. The assistant calls `propose_ve` with `use_sample: true`. The result says it is practice data. If it says the calibration definition is missing, set that first (above).
 - With the connector: open TUNER ACW, turn on SYNC → ASSISTANT, and ask "what is TUNER doing?" The assistant calls `mapping_status`.
 - With MONITORING ACW and the connector: open it, turn on SESSIONS → ASSISTANT, and ask "is there a fault?" The assistant reads `monitoring_guide`, then calls `monitoring_faults`.
 - With MIGRATION ACW and the connector: open it in TEST mode, turn ASSISTANT on, and ask "what can you read from this cluster?" The assistant reads `migration_guide`, then calls `migration_status`.

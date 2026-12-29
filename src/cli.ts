@@ -1,6 +1,6 @@
 /**
- * `matrix-tsunagi` — the command line an assistant runs. JSON out, JSON errors, no prompts, no
- * network. See `matrix-tsunagi describe`.
+ * `matrix-tsunagi` — the command line an assistant runs. JSON out, JSON errors, no prompts, and no
+ * network but `mapping definition --account`. See `matrix-tsunagi describe`.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,6 +10,11 @@ import { readBin, readLog, proposeVe, proposeRfKorr, InputError } from './mappin
 import { smg2Image, smg2Read, smg2Compare, buildPracticeImage } from './mapping-smg2';
 import { APPLY_SMG2, APPLY_TUNER_WORKS } from './facts';
 import { SAMPLE } from './samples';
+import { definitionFor, keepAccountCopy, keepDefinition } from './material/kept';
+import { fromAccount } from './material/account';
+import { askPrevious } from './material/previous';
+import { DefinitionNeeded } from './material/definition';
+import { DEFINITION_KEPT } from './facts';
 import { serveMapping, serveMigration } from './mcp';
 import { bootBackup, bootCompare, m35080Read, m35080Compare, practiceEcuImage } from './migration';
 import { APPLY_BOOT, APPLY_M35080 } from './facts';
@@ -109,24 +114,33 @@ async function main(argv: string[]) {
     }
     if (group !== 'mapping') throw new UsageError(`Unknown category "${group}". The categories so far are mapping and migration. Run "matrix-tsunagi describe".`);
 
+    const definition = () => definitionFor(typeof flags.xdf === 'string' ? flags.xdf : undefined);
+
     switch (command) {
+        case 'definition': {
+            only(flags, ['account'], 'mapping definition');
+            if (flags.account === true) { print(DEFINITION_KEPT(keepAccountCopy(await fromAccount()))); return; }
+            if (!file) throw new UsageError('Give the definition you fetched: matrix-tsunagi mapping definition <file.xdf>');
+            print(DEFINITION_KEPT(await keepDefinition(file)));
+            return;
+        }
         case 'bin': {
-            only(flags, ['bin', 'sample'], 'mapping bin');
+            only(flags, ['bin', 'sample', 'xdf'], 'mapping bin');
             if (file && flags.bin === undefined) flags.bin = file;
-            print(readBin({ bin: inputs(flags, { bin: true, log: false }).bin! }));
+            print(readBin({ bin: inputs(flags, { bin: true, log: false }).bin!, definition: await definition() }));
             return;
         }
         case 'log': {
-            only(flags, ['log', 'bin', 'sample'], 'mapping log');
+            only(flags, ['log', 'bin', 'sample', 'xdf'], 'mapping log');
             if (file && flags.log === undefined) flags.log = file;
             const i = inputs(flags, { bin: false, log: true });
-            print(readLog({ csv: i.csv!, fileName: i.fileName, bin: i.bin }));
+            print(readLog({ csv: i.csv!, fileName: i.fileName, bin: i.bin, definition: i.bin && await definition() }));
             return;
         }
         case 've': {
-            only(flags, ['bin', 'log', 'sample', 'out'], 'mapping ve');
+            only(flags, ['bin', 'log', 'sample', 'out', 'xdf'], 'mapping ve');
             const i = inputs(flags, { bin: true, log: true });
-            const { tunedBin, ...env } = proposeVe({ bin: i.bin!, csv: i.csv!, fileName: i.fileName });
+            const { tunedBin, ...env } = proposeVe({ bin: i.bin!, csv: i.csv!, fileName: i.fileName, definition: await definition() });
             let saved = null;
             if (typeof flags.out === 'string') {
                 fs.writeFileSync(flags.out, tunedBin);
@@ -140,9 +154,9 @@ async function main(argv: string[]) {
                 const apply = APPLY_TUNER_WORKS({ en: 'The rf_korr table', ja: 'rf_korr の表' });
                 throw new UsageError(`rf_korr returns the values only. ${apply.how.en}`);
             }
-            only(flags, ['bin', 'log', 'sample'], 'mapping rfkorr');
+            only(flags, ['bin', 'log', 'sample', 'xdf'], 'mapping rfkorr');
             const i = inputs(flags, { bin: true, log: true });
-            print(proposeRfKorr({ bin: i.bin!, csv: i.csv!, fileName: i.fileName }));
+            print(proposeRfKorr({ bin: i.bin!, csv: i.csv!, fileName: i.fileName, definition: await definition() }));
             return;
         }
         case 'smg2': {
@@ -180,11 +194,17 @@ async function main(argv: string[]) {
             }
         }
         default:
-            throw new UsageError(`Unknown MAPPING command "${command ?? ''}". It has: bin, log, ve, rfkorr (TUNER) and smg2 image, smg2 read, smg2 compare (SMG2). Run "matrix-tsunagi describe".`);
+            throw new UsageError(`Unknown MAPPING command "${command ?? ''}". It has: definition, bin, log, ve, rfkorr (TUNER) and smg2 image, smg2 read, smg2 compare (SMG2). Run "matrix-tsunagi describe".`);
     }
 }
 
-main(process.argv.slice(2)).catch((e: unknown) => {
+const argv = process.argv.slice(2);
+main(argv).catch(async (e: unknown) => {
+    if (!(e instanceof DefinitionNeeded)) throw e;
+    const answer = await askPrevious(argv);
+    if (!answer) throw e;
+    print(answer);
+}).catch((e: unknown) => {
     const known = e instanceof UsageError || e instanceof InputError;
     process.stderr.write(JSON.stringify({
         error: known ? (e as Error).message : `Unexpected failure: ${(e as Error)?.message ?? String(e)}`,

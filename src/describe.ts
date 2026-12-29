@@ -4,6 +4,7 @@
  */
 import { ABOUT, APPS, MATRIX, MESH_URL } from './facts';
 import { HOW_TO_USE } from './guide';
+import { DEFINITION_FILE_NAME, DEFINITION_SOURCE_URL } from './material/definition';
 
 declare const __PKG_VERSION__: string;
 declare const __TUNER_VERSION__: string;
@@ -16,6 +17,12 @@ declare const __M35080_VERSION__: string;
 declare const __M35080_COMMIT__: string;
 
 export const COMMANDS = [
+    {
+        command: `matrix-tsunagi mapping definition <${DEFINITION_FILE_NAME}>`,
+        answers: `Keeps the MSS54HP calibration definition on this computer, once. bin, ve, rfkorr, and log with --bin need it. The owner downloads it from its author (${DEFINITION_SOURCE_URL}); it is not shipped here and never fetched. --xdf <file> gives it for one command instead. On a computer that already ran version 0.5 or earlier, that copy answers until one is set (the answer then has a notice).`,
+        stage: 'stable',
+        writesFile: true,
+    },
     {
         command: 'matrix-tsunagi mapping bin <file.bin>',
         answers: 'What is in a 64 KB MSS54HP calibration partial: checksums, logic patches (MAP, TANK VENT, WOT TH, RF GATE), how far the VE and warm-up tables are from stock, the VE table itself.',
@@ -116,12 +123,13 @@ export function describe() {
                 mcp: 'matrix-tsunagi mcp migration',
             },
         ],
-        samples: "Every TUNER --bin/--log pair can be replaced by --sample: a practice BIN (the CSL 0401 Community Patch v1 partial) and a practice drive over it. smg2 image and smg2 read take --sample for SMG2's practice image, whose bytes are invented. migration boot backup and migration m35080 read take --sample for BOOT's practice image and M35080's practice EEPROM (made-up mileage and VIN). All of them show the commands working before the owner has files of their own.",
+        samples: "Every TUNER --bin/--log pair can be replaced by --sample (the calibration definition still has to be set): a practice BIN (the CSL 0401 Community Patch v1 partial) and a practice drive over it. smg2 image and smg2 read take --sample for SMG2's practice image, whose bytes are invented. migration boot backup and migration m35080 read take --sample for BOOT's practice image and M35080's practice EEPROM (made-up mileage and VIN). All of them show the commands working before the owner has files of their own.",
         inputs: {
             bin: 'The 65,536-byte MSS54HP calibration partial ("0401 partial BIN"), as TUNER reads and writes it.',
             log: 'A CSV with a header row: Testo\'s MSS54 export, or a log TUNER itself exported. Column names are matched as Testo and TUNER spell them; a missing required column is reported by name.',
             smg2Image: 'An SMG II 510 image: the 24,576-byte calibration window or the 524,288-byte full flash, as E46M3SMG2 /// MAPPING reads and exports them.',
-            xdf: "The MS4X Dev Team's TunerPro definition, Siemens_SMG_II_510_24K.xdf or _512K.xdf. Not shipped here; the ACW build of E46M3SMG2 /// MAPPING carries it, for those who have bought MOROMI and signed in.",
+            definition: `karter16's TunerPro definition of the CSL 0401 calibration, v3.6: ${DEFINITION_FILE_NAME}. Any other edition is refused.`,
+            xdf: "For smg2: the MS4X Dev Team's TunerPro definition, Siemens_SMG_II_510_24K.xdf or _512K.xdf. Not shipped here; the ACW build of E46M3SMG2 /// MAPPING carries it, for those who have bought MOROMI and signed in.",
         },
         output: 'JSON on stdout: summary (say this), result (the numbers), source (which tool, version and commit computed it, and whether the calculation is experimental), apply (present only when the result would have to be written to the car: which app, free or ACW, and how). Errors are JSON on stderr with exit code 1.',
         mesh: MESH_URL,

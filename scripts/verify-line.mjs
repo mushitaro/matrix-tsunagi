@@ -8,32 +8,35 @@
  *   - `apply` appears only on results that would have to be written to the car.
  *   - The relayed words stay true when paraphrased: MOROMI is one-time, and a MILESTONE is a wish on
  *     record, never a promise of a release (terms of service §3).
- *   - Nothing reaches the network, and the CSV parser is the version the app locks.
+ *   - Nothing reaches the network but a definition the owner asks their account for, and the CSV parser is the version the app locks.
  */
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { underTest } from './lib/definition.mjs';
 
 const root = path.resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
 let fails = 0;
 const check = (n, c, d) => { console.log('  ' + (c ? 'PASS' : 'FAIL') + '  ' + n + (c ? '' : ' — ' + (d ?? ''))); if (!c) fails++; };
 
-const lib = await import(pathToFileURL(path.join(root, 'dist', 'index.js')).href);
+const { dist, xdf, env } = underTest();
+const lib = await import(pathToFileURL(path.join(dist, 'index.js')).href);
 const { mapping, ABOUT } = lib;
+const definition = await mapping.openDefinition(new Uint8Array(fs.readFileSync(xdf)));
 const bin = new Uint8Array(fs.readFileSync(path.join(root, 'samples', 'practice.bin')));
 const csv = fs.readFileSync(path.join(root, 'samples', 'practice-drive.testo.csv'), 'utf8');
 
 console.log('[files only where the free app makes them]');
-const ve = mapping.proposeVe({ bin, csv });
-const rf = mapping.proposeRfKorr({ bin, csv });
+const ve = mapping.proposeVe({ bin, csv, definition });
+const rf = mapping.proposeRfKorr({ bin, csv, definition });
 check('ve (stable) carries the tuned BIN', ve.tunedBin instanceof Uint8Array && ve.tunedBin.byteLength === 65536);
 check('rfkorr (ACW-only) carries no file of any kind',
     !JSON.stringify(Object.keys(rf)).includes('Bin') && !Object.values(rf).some(v => v instanceof Uint8Array)
     && !Object.values(rf.result ?? {}).some(v => v instanceof Uint8Array));
 const out = path.join(os.tmpdir(), `matrix-tsunagi-line-${process.pid}.bin`);
-const r = spawnSync(process.execPath, [path.join(root, 'dist', 'cli.js'), 'mapping', 'rfkorr', '--sample', '--out', out], { encoding: 'utf8' });
+const r = spawnSync(process.execPath, [path.join(dist, 'cli.js'), 'mapping', 'rfkorr', '--sample', '--out', out], { encoding: 'utf8', env });
 check('CLI refuses --out for rfkorr, and writes nothing', r.status === 1 && !fs.existsSync(out), `exit ${r.status}`);
 check('... and says where the file is made instead', /ACW build/.test(r.stderr) && /mss54hp-csl-convert-tuner-preview\.pages\.dev/.test(r.stderr));
 
@@ -44,7 +47,7 @@ check('rfkorr: experimental, with the note in English and Japanese',
     rf.source.stage === 'experimental' && !!rf.source.note?.en && !!rf.source.note?.ja);
 check('rfkorr: apply = ACW, pointing at the ACW build itself (anyone may open it)', rf.apply?.availability === 'works' && rf.apply.url === 'https://mss54hp-csl-convert-tuner-preview.pages.dev/');
 check('bin and log carry no apply — nothing there is written to a car',
-    !('apply' in mapping.readBin({ bin })) && !('apply' in mapping.readLog({ csv, bin })));
+    !('apply' in mapping.readBin({ bin, definition })) && !('apply' in mapping.readLog({ csv, bin, definition })));
 for (const [name, env] of [['ve', ve], ['rfkorr', rf]]) {
     check(`${name}: apply.how in both languages`, !!env.apply?.how?.en && !!env.apply?.how?.ja);
 }
@@ -121,6 +124,7 @@ console.log('\n[nothing leaves the machine]');
 const bundles = [path.join(root, 'dist', 'cli.js'), ...fs.readdirSync(path.join(root, 'dist', 'chunks')).filter(f => f.endsWith('.js')).map(f => path.join(root, 'dist', 'chunks', f))];
 const netApi = /\bfetch\(|XMLHttpRequest|https?\.request\(|new WebSocket\(|net\.connect\(|dgram\./g;
 const stray = [];
+const account = new Set();
 for (const f of bundles) {
     const s = fs.readFileSync(f, 'utf8');
     for (const m of s.matchAll(netApi)) {
@@ -128,10 +132,13 @@ for (const f of bundles) {
         // hands it a string, and Node has no XMLHttpRequest to begin with.
         const before = s.slice(Math.max(0, m.index - 1500), m.index);
         if (m[0] === 'XMLHttpRequest' && /function NetworkStreamer\(/.test(before)) continue;
+        // The one call out: the account's definition, only when the owner asks for it (account.ts).
+        const section = [...s.slice(0, m.index).matchAll(/^\/\/ ((?:src|vendor|node_modules)\/\S+)$/gm)].at(-1)?.[1];
+        if (m[0] === 'fetch(' && section === 'src/material/account.ts') { account.add(path.basename(f)); continue; }
         stray.push(`${path.basename(f)}@${m.index}: ${m[0]}`);
     }
 }
-check('no network call in the bundles', stray.length === 0, stray.join('; '));
+check('no network call in the bundles, but the account\'s definition', account.size > 0 && stray.length === 0, stray.join('; '));
 const parserSrc = fs.readFileSync(path.join(root, 'vendor', 'tuner', 'src', 'lib', 'log-engine', 'parser.ts'), 'utf8');
 check('TUNER\'s parser never asks papaparse to download', !/download\s*:\s*true/.test(parserSrc));
 

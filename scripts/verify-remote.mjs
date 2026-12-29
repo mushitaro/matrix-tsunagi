@@ -5,6 +5,9 @@
  *     node scripts/verify-remote.mjs http://127.0.0.1:8799
  *     node scripts/verify-remote.mjs https://<the deployed host>
  *
+ * The server under test has to hold the definition itself (setDefaultDefinition); without one it
+ * answers what a person without the file is told.
+ *
  * Not part of `npm run verify`, because it needs a running server. Files are passed the way ChatGPT
  * passes them — an object with a download_url — pointing at the practice files in TUNER's public
  * repository at the pinned commit, so the remote path really downloads over https.
@@ -13,6 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { underTest } from './lib/definition.mjs';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 
@@ -22,7 +26,9 @@ if (!base) { console.error('usage: node scripts/verify-remote.mjs <base URL>'); 
 let fails = 0;
 const check = (n, c, d) => { console.log('  ' + (c ? 'PASS' : 'FAIL') + '  ' + n + (c ? '' : ' — ' + (d ?? ''))); if (!c) fails++; };
 
-const { mapping } = await import(pathToFileURL(path.join(root, 'dist', 'index.js')).href);
+const { dist, xdf } = underTest();
+const { mapping } = await import(pathToFileURL(path.join(dist, 'index.js')).href);
+mapping.setDefaultDefinition(await mapping.openDefinition(new Uint8Array(fs.readFileSync(xdf))));
 const commit = execFileSync('git', ['-C', path.join(root, 'vendor', 'tuner'), 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 const raw = `https://raw.githubusercontent.com/mushitaro/mss54hp-csl-convert-tuner/${commit}`;
 const file = (p, n) => ({ download_url: raw + p, file_id: `file-${n}`, file_name: n });

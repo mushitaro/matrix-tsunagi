@@ -4,7 +4,7 @@
 [English](README.md) | 日本語
 <!-- END:readme-switch -->
 
-<!-- readme: reviewed 0.5.0, english 02f18627b234 -->
+<!-- readme: reviewed 0.6.0, english c29c8f8faa3c -->
 
 TSUNAGI の BMW E46 M3 のツールの計算を、あなたとあなたの AI のために。ライブラリ、コマンド、MCP サーバーで、DME、SMG II、DME のバックアップ、メーターの EEPROM のファイルを、お手元の PC で読みます。車もケーブルも要りません。TSUNAGI///Matrix は、TSUNAGI///M の中で AI とツールをつなぐ接点で、MAPPING と MIGRATION の二つのカテゴリを持ちます。
 
@@ -17,11 +17,13 @@ TSUNAGI の BMW E46 M3 のツールの計算を、あなたとあなたの AI �
 <!-- END:readme-open -->
 
 ```bash
+npx matrix-tsunagi mapping definition CSL_0401_Karter16_v3_6_publish.xdf
 npx matrix-tsunagi mapping ve --sample
 ```
 
 - 動く所：Node.js 18 以上の入った PC。ChatGPT からは、MAPPING のサーバーにリモートでつなぎます（下）。
-- 要るもの：ファイルだけ。`--sample` はパッケージに入っている練習用のファイルで動きます。ご自分のファイルなら `--bin <file.bin> --log <file.csv>` に替えます。
+- 要るもの：ファイルだけ。DME の BIN を読むには、較正の定義も要ります。karter16 さんが作ったもので、このパッケージには入っていません。[`CSL_0401_Karter16_v3_6_publish.xdf`](https://github.com/karter16/CSL_0401_Binary_Disassembly_Notes/tree/master/XDF) をご自分でダウンロードし（そこでファイルを開き、「Download raw file」）、上の一行目で一度だけセットします。お手元の PC に残ります。プラグインで 0.5 以前を使っていた PC では、セットするまで、その版がそのまま答えます。
+- `--sample` はパッケージに入っている練習用のファイルで動きます。ご自分のファイルなら `--bin <file.bin> --log <file.csv>` に替えます。
 - AI アシスタント（Claude、ChatGPT ほか）に入れるときは、[INSTALL.ja.md](INSTALL.ja.md)（英語は [INSTALL.md](INSTALL.md)）を AI に渡してください。AI が、自分のクライアントに合うものを入れられるように書いてあります。
 
 ## AI と一緒に
@@ -35,7 +37,7 @@ npx matrix-tsunagi mapping ve --sample
 
 ### 二つの MCP サーバー
 
-MAPPING のサーバーは、計算をツールとして出します。TUNER の `read_bin`、`read_log`、`propose_ve`、`propose_rfkorr`。SMG2 の `smg2_image`、`smg2_read`、`smg2_compare`。そして `about_matrix`。MIGRATION のサーバー（`npx -y matrix-tsunagi mcp migration`、または `npx -y matrix-tsunagi-migration`）は、`boot_backup`、`boot_compare`、`m35080_read`、`m35080_compare`、`about_matrix` を出し、どれも読むだけです。どちらも手元で stdio で動きます。
+MAPPING のサーバーは、計算をツールとして出します。TUNER の `read_bin`、`read_log`、`propose_ve`、`propose_rfkorr` と、ダウンロードした較正の定義を一度だけお手元の PC に置く `set_definition`。SMG2 の `smg2_image`、`smg2_read`、`smg2_compare`。そして `about_matrix`。MIGRATION のサーバー（`npx -y matrix-tsunagi mcp migration`、または `npx -y matrix-tsunagi-migration`）は、`boot_backup`、`boot_compare`、`m35080_read`、`m35080_compare`、`about_matrix` を出し、どれも読むだけです。どちらも手元で stdio で動きます。
 
 Claude Code：
 
@@ -102,10 +104,11 @@ MOROMI を仕込んでサインインすると：Matrix コネクタで、あな
 
 - **BIN**：65,536 バイトの MSS54HP の較正の部分（「0401 partial BIN」）。TUNER が読み書きするファイルです。
 - **ログ**：見出しの行がある CSV。Testo の MSS54 の書き出しか、TUNER が書き出した CSV。要る列が無ければ、受け付ける見出しの名前をエラーが言います。
+- **較正の定義**：karter16 さんの、CSL 0401 の較正の TunerPro の定義 v3.6、`CSL_0401_Karter16_v3_6_publish.xdf`。BIN を読むときに要ります。ログだけなら要りません。一度セットするか（`mapping definition`、またはツールの `set_definition`）、`--xdf` でそのコマンドにだけ渡します。ほかの版は、違う位置で読まずに断ります。
 - **SMG II のファイル**：SMG II 510 の 24,576 バイトの較正の窓か、524,288 バイトの全体。E46M3SMG2 /// MAPPING が読んで保存するとおりのもの。
 - **DME のバックアップ**：1,048,576 バイトの MSS54HP の全体（マスターとスレーブ）。BOOT がバックアップするとおりのもの。
 - **M35080 のファイル**：1,024 バイトのメーターの EEPROM。E46 M35080 /// MIGRATION がバックアップするとおりのもの。
-- **XDF**：MS4X Dev Team の TunerPro の定義。窓なら `Siemens_SMG_II_510_24K.xdf`、全体なら `_512K.xdf`。違う方は、ずれた位置で読まずに断ります。ここには入っていません。E46M3SMG2 /// MAPPING の ACW 版に入っていて、MOROMI を仕込んでサインインした方が使えます。
+- **SMG II の XDF**：MS4X Dev Team の TunerPro の定義。窓なら `Siemens_SMG_II_510_24K.xdf`、全体なら `_512K.xdf`。違う方は、ずれた位置で読まずに断ります。ここには入っていません。E46M3SMG2 /// MAPPING の ACW 版に入っていて、MOROMI を仕込んでサインインした方が使えます。
 
 ## 安全
 
@@ -139,6 +142,8 @@ ACW 版（AGENTS Co-WORKS）は、どなたでも無償で、サインインせ�
 [mushitaro/e46-m35080-migration](https://github.com/mushitaro/e46-m35080-migration)（`vendor/m35080`）。
 どの結果も、`source` にツール、版、コミットを書きます。
 
+束ねるときに一つだけ変えます。TUNER のコードが DME の較正の番地や倍率を持っている所を、あなたがセットした定義から名前で引く形に置き換えます。その番地はパッケージに一つも入っておらず、入ると `npm run verify` が止まります。
+
 `npm run verify` は、調整済みの BIN を、同じコミットの TUNER 自身の DOWNLOAD TUNED から測った SHA-256 に、SMG2 の解読を、アプリ自身の `loadDefinition` に項目ごとに合わせます。どちらも、比べ方が落ちうることを見せる対照を持っています。
 
 ### ライブラリ
@@ -147,15 +152,17 @@ ACW 版（AGENTS Co-WORKS）は、どなたでも無償で、サインインせ�
 import { mapping } from 'matrix-tsunagi';
 import fs from 'node:fs';
 
+const definition = await mapping.openDefinition(new Uint8Array(fs.readFileSync('CSL_0401_Karter16_v3_6_publish.xdf')));
 const ve = mapping.proposeVe({
   bin: new Uint8Array(fs.readFileSync('my.bin')),
   csv: fs.readFileSync('drive.csv', 'utf8'),
+  definition,
 });
 console.log(ve.summary);
 fs.writeFileSync('tuned.bin', ve.tunedBin);
 ```
 
-`mapping.readBin`、`mapping.readLog`、`mapping.proposeRfKorr` も同じものを受け取ります。SMG2 には `mapping.smg2Image({ image })`、`mapping.smg2Read({ image, xdf, item })`、`mapping.smg2Compare({ image, other, xdf })` があり、`xdf` は定義の本文です。
+`mapping.readBin`、`mapping.readLog`、`mapping.proposeRfKorr` も同じものを受け取ります。`mapping.setDefaultDefinition(definition)` で全部の呼び出しに効かせられ、`definitionFor()` はこの PC に置いた定義を返します。SMG2 には `mapping.smg2Image({ image })`、`mapping.smg2Read({ image, xdf, item })`、`mapping.smg2Compare({ image, other, xdf })` があり、`xdf` は定義の本文です。
 
 ## 開発
 
@@ -165,7 +172,8 @@ cd matrix-tsunagi && npm install && npm run verify
 ```
 
 - `npm run verify` は、ビルド、型の検査、すべての検査を回します。`npm run plugin:pack` は claude.ai に上げるプラグインの ZIP を作ります。
-- このリポジトリに無いもの：MS4X の定義と、車の SMG II のファイル（公開できないもの）。無いと SMG2 の解読の検査は SKIP になり、SKIP は合格ではありません（`SMG2_PRIVATE` で、それらがある作業コピーを指します）。
+- このリポジトリに無いもの：較正の定義。無いときは、同じ数を持つ作り物の定義で検査します。あるとき（`MATERIAL_XDF=<file>`、またはこの PC に置いたもの）は、本物で検査します。
+- 同じく無いもの：MS4X の定義と、車の SMG II のファイル（公開できないもの）。無いと SMG2 の解読の検査は SKIP になり、SKIP は合格ではありません（`SMG2_PRIVATE` で、それらがある作業コピーを指します）。
 
 ## リリース
 
@@ -178,12 +186,12 @@ cd matrix-tsunagi && npm install && npm run verify
 リリースは、TSUNAGI///M の `tsunagi-m-release` に従います。
 <!-- END:readme-release -->
 
-npm には、MCP Registry のための MIGRATION のサーバーの名前も出しています（[`packages/migration`](packages/migration/README.md)）。`prepublishOnly` は `npm run verify` を回します。
+npm には、MCP Registry のための MIGRATION のサーバーの名前も出しています（[`packages/migration`](packages/migration/README.md)）。`prepublishOnly` は `npm run verify` を回します。PC ごとに較正の定義がどこから来るか、まだ無い PC でどうなるかは [docs/definition.md](docs/definition.md)（英語）にあります。
 
 ## プライバシー
 
-お手元の PC で動かすと、どこにも送りません。ファイルは、渡された場所から読みます。リモートの MAPPING のサーバーは、AI が渡す一時的なリンクからファイルを取り、メモリの中で計算して結果を返し、何も残しません。Matrix コネクタでは、呼び出しと答えは中継のメモリを通ってあなたの開いているタブへ届き、その中身は何も保存しません。[プライバシーポリシー §11（Matrix）](https://m3.tsunagi.app/privacy-policy#matrix)
+お手元の PC で動かすと、あなたのものはどこにも送りません。ファイルは、渡された場所から読みます。残すのは、あなたがセットした較正の定義だけで、ホームフォルダの `.matrix-tsunagi` に置きます。リモートの MAPPING のサーバーは、AI が渡す一時的なリンクからファイルを取り、メモリの中で計算して結果を返し、何も残しません。Matrix コネクタでは、呼び出しと答えは中継のメモリを通ってあなたの開いているタブへ届き、その中身は何も保存しません。[プライバシーポリシー §11（Matrix）](https://m3.tsunagi.app/privacy-policy#matrix)
 
 ## ライセンスとクレジット
 
-MIT、© TSUNAGI。束ねているもの（練習用の BIN を含む）と、それが誰のものかは [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) にあります。XDF の定義は MS4X Dev Team のもので、このパッケージには入っていません。
+MIT、© TSUNAGI。束ねているもの（練習用の BIN を含む）と、それが誰のものかは [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) にあります。XDF の定義は karter16 さん（DME）と MS4X Dev Team（SMG II）のもので、このパッケージには入っていません。

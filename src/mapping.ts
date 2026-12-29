@@ -15,6 +15,9 @@ import {
     loadBase, loadLog, runVe, buildTuned, channelsIn, coverageRemedy, AXES, BIN_BYTES, InputError,
 } from './mapping/tuner';
 import type { Base } from './mapping/tuner';
+import { needDefinition } from './material/definition';
+import type { Definition } from './material/definition';
+import { withDefinition } from './material/lookup';
 import { APPLY_TUNER_WORKS, APPLY_VE, APPS, STAGE_NOTE } from './facts';
 import { envelope as wrap, TOOL_BUILD } from './envelope';
 import type { Envelope, Source } from './envelope';
@@ -22,18 +25,28 @@ import type { Apply } from './facts';
 import dropWhy from './generated/drop-why.json';
 
 export { InputError, BIN_BYTES };
+export { openDefinition, setDefaultDefinition, DefinitionNeeded, DEFINITION_FILE_NAME, DEFINITION_SOURCE_URL } from './material/definition';
+export type { Definition } from './material/definition';
 export type { Envelope, Source };
 export { smg2Image, smg2Read, smg2Compare } from './mapping-smg2';
 
-const source = (stage: Source['stage']): Source => ({
+const source = (stage: Source['stage'], definition?: Definition): Source => ({
     tool: APPS.tuner.name,
     ...TOOL_BUILD.tuner(),
     stage,
     ...(stage === 'experimental' ? { note: STAGE_NOTE.experimental } : {}),
+    ...(definition ? { definition: { xdf: `CSL 0401 ${definition.edition}` } } : {}),
 });
 
 const envelope = <T>(command: string, summary: string, stage: Source['stage'], result: T, apply?: Apply): Envelope<T> =>
     wrap(command, summary, source(stage), result, apply);
+
+/** Runs a calculation that reads a BIN against its definition, and names that definition in `source`. */
+function against<E extends { source: Source }>(given: Definition | undefined, compute: () => E): E {
+    const definition = needDefinition(given);
+    const out = withDefinition(definition, compute);
+    return { ...out, source: { ...out.source, ...source(out.source.stage, definition) } };
+}
 
 const r3 = (v: number) => Math.round(v * 1000) / 1000;
 const pct = (after: number, before: number) => before === 0 ? 0 : Math.round((after / before - 1) * 1000) / 10;
@@ -75,10 +88,13 @@ function dropReadout(census: Record<string, number>) {
 
 // ------------------------------------------------------------------------------------------------
 
-export interface ReadBinInput { bin: Uint8Array }
+/** `definition` may be left out only where the host set one (setDefaultDefinition). */
+export interface ReadBinInput { bin: Uint8Array; definition?: Definition }
 
 /** What is in a 64 KB MSS54HP calibration partial: the VE table, the patch state, the checksums. */
-export function readBin({ bin }: ReadBinInput) {
+export const readBin = ({ bin, definition }: ReadBinInput) => against(definition, () => binReport(bin));
+
+function binReport(bin: Uint8Array) {
     const b = loadBase(bin);
     const valid = b.checksums.every(s => s.isValid);
     const patches = patchReadout(b);
@@ -112,10 +128,15 @@ export interface ReadLogInput {
     fileName?: string;
     /** Optional. With it, the DME's own lambda-control thresholds gate the samples, as in the app. */
     bin?: Uint8Array;
+    /** Needed only with `bin`. */
+    definition?: Definition;
 }
 
 /** What a drive log carries and how much of it the VE and rf_korr calculations can use. */
-export function readLog({ csv, fileName = 'log.csv', bin }: ReadLogInput) {
+export const readLog = (input: ReadLogInput) =>
+    input.bin ? against(input.definition, () => logReport(input)) : logReport(input);
+
+function logReport({ csv, fileName = 'log.csv', bin }: ReadLogInput) {
     const b = bin ? loadBase(bin) : null;
     const { raw, processed } = loadLog(csv, fileName, b?.lambdaLimits ?? null);
     const channels = channelsIn(raw);
@@ -145,13 +166,15 @@ export function readLog({ csv, fileName = 'log.csv', bin }: ReadLogInput) {
 
 // ------------------------------------------------------------------------------------------------
 
-export interface ProposeInput { bin: Uint8Array; csv: string; fileName?: string }
+export interface ProposeInput { bin: Uint8Array; csv: string; fileName?: string; definition?: Definition }
 
 /**
  * The VE map a drive supports, cell by cell — and the tuned BIN, byte-for-byte TUNER's DOWNLOAD
  * TUNED, since the free public app makes that same file.
  */
-export function proposeVe({ bin, csv, fileName = 'log.csv' }: ProposeInput) {
+export const proposeVe = (input: ProposeInput) => against(input.definition, () => veReport(input));
+
+function veReport({ bin, csv, fileName = 'log.csv' }: ProposeInput) {
     const b = loadBase(bin);
     const { raw, processed } = loadLog(csv, fileName, b.lambdaLimits);
     const { ve, coverage, census } = runVe(b, processed);
@@ -212,7 +235,9 @@ export function proposeVe({ bin, csv, fileName = 'log.csv' }: ProposeInput) {
  * The rf_korr (KF_RF_KORR_DRREL) table a drive supports. EXPERIMENTAL in the app and ACW-only to
  * write, so this returns the values and the evidence — no file.
  */
-export function proposeRfKorr({ bin, csv, fileName = 'log.csv' }: ProposeInput) {
+export const proposeRfKorr = (input: ProposeInput) => against(input.definition, () => rfKorrReport(input));
+
+function rfKorrReport({ bin, csv, fileName = 'log.csv' }: ProposeInput) {
     const b = loadBase(bin);
     const { processed } = loadLog(csv, fileName, b.lambdaLimits);
     const { rfKorr } = runVe(b, processed);

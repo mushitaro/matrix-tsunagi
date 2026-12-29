@@ -19,8 +19,13 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as esbuild from 'esbuild';
 import ts from 'typescript';
+import { tunerMaterial } from './lib/tuner-material.mjs';
 
 const root = path.resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
+// `--test-definition <sha256>` builds dist-verify/ instead: the same bundle, except that it opens the
+// made-up definition of scripts/lib/definition.mjs, for a machine without the real one (CI).
+const testEdition = process.argv[2] === '--test-definition' ? process.argv[3] : null;
+const dist = testEdition ? 'dist-verify' : 'dist';
 const tuner = path.join(root, 'vendor', 'tuner');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 
@@ -104,9 +109,10 @@ fs.copyFileSync(path.join(tuner, 'scripts', 'fixtures', 'practice-drive.testo.cs
 }
 
 // --- bundle --------------------------------------------------------------------------------------
-fs.rmSync(path.join(root, 'dist'), { recursive: true, force: true });
+fs.rmSync(path.join(root, dist), { recursive: true, force: true });
 const common = {
     bundle: true,
+    plugins: [tunerMaterial(root)],
     platform: 'node',
     target: 'node18',
     format: 'esm',
@@ -122,6 +128,7 @@ const common = {
         __BOOT_COMMIT__: JSON.stringify(bootCommit),
         __M35080_VERSION__: JSON.stringify(m35080Pkg.version),
         __M35080_COMMIT__: JSON.stringify(m35080Commit),
+        __TEST_EDITION__: testEdition ? JSON.stringify(testEdition) : 'undefined',
     },
     // Some bundled CommonJS (papaparse and the MCP SDK's dependencies) calls require(); an ESM
     // bundle has none of its own.
@@ -131,8 +138,8 @@ const common = {
     metafile: true,
     logLevel: 'warning',
 };
-const libBuild = await esbuild.build({ ...common, entryPoints: { index: 'src/index.ts', mapping: 'src/mapping.ts', migration: 'src/migration.ts', mcp: 'src/mcp.ts' }, outdir: 'dist', splitting: true, chunkNames: 'chunks/[name]-[hash]' });
-const cliBuild = await esbuild.build({ ...common, entryPoints: { cli: 'src/cli.ts' }, outdir: 'dist', banner: { js: '#!/usr/bin/env node\n' + common.banner.js } });
+const libBuild = await esbuild.build({ ...common, entryPoints: { index: 'src/index.ts', mapping: 'src/mapping.ts', migration: 'src/migration.ts', mcp: 'src/mcp.ts' }, outdir: dist, splitting: true, chunkNames: 'chunks/[name]-[hash]' });
+const cliBuild = await esbuild.build({ ...common, entryPoints: { cli: 'src/cli.ts' }, outdir: dist, banner: { js: '#!/usr/bin/env node\n' + common.banner.js } });
 
 // --- the licence of every package that ended up inside a bundle, in full --------------------------
 // Read off esbuild's own record of what it bundled, so a dependency the SDK picks up next version is
@@ -162,7 +169,7 @@ fs.writeFileSync(path.join(root, 'THIRD-PARTY-LICENSES.txt'),
 // Same pinned code and the same stamps. No createRequire banner: a Worker has no node:module, and
 // nothing reached from here needs one. The practice files are inlined, as bytes and as text.
 // Only where remote/ is: the public main branch carries the package, not the hosting (2026-10-23).
-const hasRemote = fs.existsSync(path.join(root, 'remote', 'worker.ts'));
+const hasRemote = !testEdition && fs.existsSync(path.join(root, 'remote', 'worker.ts'));
 if (hasRemote) fs.rmSync(path.join(root, 'remote', 'dist'), { recursive: true, force: true });
 if (hasRemote) await esbuild.build({
     ...common,
@@ -183,7 +190,7 @@ if (hasRemote) {
     fs.copyFileSync(path.join(root, 'remote', 'dist', 'worker.js'), path.join(root, 'remote', 'pages', '_worker.js'));
 }
 
-fs.writeFileSync(path.join(root, 'dist', 'provenance.json'), JSON.stringify({
+fs.writeFileSync(path.join(root, dist, 'provenance.json'), JSON.stringify({
     package: pkg.version,
     tuner: { repository: 'https://github.com/mushitaro/mss54hp-csl-convert-tuner', version: tunerPkg.version, commit: tunerCommit },
     smg2: { repository: 'https://github.com/mushitaro/e46m3smg2-mapping', version: smg2Pkg.version, commit: smg2Commit },

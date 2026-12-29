@@ -20,8 +20,8 @@ export interface Source {
     commit: string;
     stage: 'stable' | 'experimental';
     note?: { en: string; ja: string };
-    /** SMG2 only: SMG2's corrections to the MS4X definition, and which definition was read. */
-    definition?: { catalog: string; xdf: string | null };
+    /** Which definition was read. `catalog` is SMG2 only: its corrections to the MS4X definition. */
+    definition?: { catalog?: string; xdf: string | null };
 }
 
 export interface Envelope<T> {

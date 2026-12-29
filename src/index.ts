@@ -2,7 +2,8 @@
  * matrix-tsunagi — TSUNAGI///Matrix's calculations as a library.
  *
  *     import { mapping, describe } from 'matrix-tsunagi';
- *     const ve = mapping.proposeVe({ bin, csv });   // bin: Uint8Array, csv: string
+ *     const definition = await mapping.openDefinition(xdf);     // the XDF's bytes, the owner's own
+ *     const ve = mapping.proposeVe({ bin, csv, definition });   // bin: Uint8Array, csv: string
  *     console.log(ve.summary);
  *
  * Categories follow the apps' marks. MAPPING holds TUNER (mapping.readBin, readLog, proposeVe,
@@ -17,3 +18,4 @@ export { mapping, migration };
 export { describe } from './describe';
 export { ABOUT, APPS, MATRIX, MESH_URL } from './facts';
 export { SAMPLE } from './samples';
+export { definitionFor, keepDefinition, keptPath } from './material/kept';
