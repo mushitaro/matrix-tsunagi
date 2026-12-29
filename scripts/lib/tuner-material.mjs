@@ -6,12 +6,11 @@
  * commit. Every replacement names the text it expects and how often; when a moved pin changes that
  * text the build stops, rather than shipping an address or missing a new one.
  *
- * TUNER looks its addresses up by name from its PR 17 on (src/lib/material/addresses.ts,
- * setAddresses). When that is merged and the pin moves to it, ADDRESSES and its line in EDITS go:
- * put TUNER's noAddresses.ts in the place of includedAddresses.ts, and fill the table with
- * setAddresses(addressesFromGraph(graph)) where the definition is opened. The scalings in parser.ts
- * and patcher.ts and the item catalogue are still written out there, so those replacements stay
- * until TUNER looks them up too.
+ * TUNER's ACW build (its preview branch, PR 17) looks addresses, scalings and items up by name
+ * itself. That does not retire this file: the pin is on TUNER's main, the public release, which
+ * still writes them out. The two branches share no history and compute different tuned BINs (their
+ * GOLDEN differs), so moving the pin there would change what this package answers. This file goes
+ * when main looks them up too.
  */
 import fs from 'node:fs';
 import path from 'node:path';
