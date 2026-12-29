@@ -44,6 +44,8 @@ claude plugin marketplace add mushitaro/matrix-tsunagi
 claude plugin install matrix-tsunagi@tsunagi
 ```
 
+DME の BIN を読むには、ファイルがもう一つ、一度だけ要ります。karter16 さんの較正の定義 `CSL_0401_Karter16_v3_6_publish.xdf` です。パッケージには入っておらず、AI も代わりに取得しません。オーナーが[作者のリポジトリ](https://github.com/karter16/CSL_0401_Binary_Disassembly_Notes/tree/master/XDF)からダウンロードし（そこでファイルを開き、「Download raw file」）、保存した場所を言えば、AI がそれを `set_definition` に渡します。版が上がっても、この PC に残ります。無くても、ほかのパブリックの道具は動き、要る道具はそう答えます。
+
 そのあと Claude Code を起動し直し、`/mcp` を開きます。
 
 - `matrix-mapping` と `matrix-migration` が **Connected** になっています。これがパブリックの道具です。オーナーが言った場所のファイルを読み、どこにも何も送りません。
@@ -104,7 +106,7 @@ Matrix コネクタは、これらのクライアントにはまだ出してい�
 ## 動くか確かめる
 
 - 「TSUNAGI///Matrix は何ができる？」と聞きます。AI は `about_matrix` を呼びます。
-- 練習用のファイルで VE の補正を頼みます。AI は `propose_ve` を `use_sample: true` で呼びます。答えには、練習のデータだと書いてあります。
+- 練習用のファイルで VE の補正を頼みます。AI は `propose_ve` を `use_sample: true` で呼びます。答えには、練習のデータだと書いてあります。較正の定義が無いと言われたら、先にそれをセットします（上）。
 - コネクタがあるとき：TUNER ACW を開き、SYNC → ASSISTANT を入れて、「TUNER はいま何をしている？」と聞きます。AI は `mapping_status` を呼びます。
 - MONITORING ACW とコネクタがあるとき：開いて、SESSIONS → ASSISTANT を入れて、「故障はある？」と聞きます。AI は `monitoring_guide` を読んでから、`monitoring_faults` を呼びます。
 - MIGRATION ACW とコネクタがあるとき：TEST モードで開き、ASSISTANT を入れて、「このメータから何が読める？」と聞きます。AI は `migration_guide` を読んでから、`migration_status` を呼びます。

@@ -1,0 +1,11 @@
+{
+  "repository": "https://github.com/mushitaro/mss54hp-csl-convert-tuner",
+  "commit": "3334c69da82123aad5356293be22ef9702e2cd51",
+  "path": "src/lib/material",
+  "sha256": {
+    "graphFromXdf.ts": "2bbf6d0ed53d85121efd8bcaf2bf3d15a000b7efb1ecdf38519c7fe7a06a6dae",
+    "ownFile.ts": "c43f042d2562d16fe190e24a03f70f6070179665b5130314474113f5543094cf",
+    "store.ts": "84d0ec2cc8eb599af610fec41ede79cc18ab7ac81e8418d3af71acf6e1dc6a74",
+    "xml.ts": "54d3a3efef44a98c1a1a64c07e509b9d57281b0da5b2f3d73ab6d1321e0aae1d"
+  }
+}

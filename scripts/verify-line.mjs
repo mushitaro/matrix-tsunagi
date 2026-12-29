@@ -15,25 +15,28 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { underTest } from './lib/definition.mjs';
 
 const root = path.resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
 let fails = 0;
 const check = (n, c, d) => { console.log('  ' + (c ? 'PASS' : 'FAIL') + '  ' + n + (c ? '' : ' — ' + (d ?? ''))); if (!c) fails++; };
 
-const lib = await import(pathToFileURL(path.join(root, 'dist', 'index.js')).href);
+const { dist, xdf, env } = underTest();
+const lib = await import(pathToFileURL(path.join(dist, 'index.js')).href);
 const { mapping, ABOUT } = lib;
+const definition = await mapping.openDefinition(new Uint8Array(fs.readFileSync(xdf)));
 const bin = new Uint8Array(fs.readFileSync(path.join(root, 'samples', 'practice.bin')));
 const csv = fs.readFileSync(path.join(root, 'samples', 'practice-drive.testo.csv'), 'utf8');
 
 console.log('[files only where the free app makes them]');
-const ve = mapping.proposeVe({ bin, csv });
-const rf = mapping.proposeRfKorr({ bin, csv });
+const ve = mapping.proposeVe({ bin, csv, definition });
+const rf = mapping.proposeRfKorr({ bin, csv, definition });
 check('ve (stable) carries the tuned BIN', ve.tunedBin instanceof Uint8Array && ve.tunedBin.byteLength === 65536);
 check('rfkorr (ACW-only) carries no file of any kind',
     !JSON.stringify(Object.keys(rf)).includes('Bin') && !Object.values(rf).some(v => v instanceof Uint8Array)
     && !Object.values(rf.result ?? {}).some(v => v instanceof Uint8Array));
 const out = path.join(os.tmpdir(), `matrix-tsunagi-line-${process.pid}.bin`);
-const r = spawnSync(process.execPath, [path.join(root, 'dist', 'cli.js'), 'mapping', 'rfkorr', '--sample', '--out', out], { encoding: 'utf8' });
+const r = spawnSync(process.execPath, [path.join(dist, 'cli.js'), 'mapping', 'rfkorr', '--sample', '--out', out], { encoding: 'utf8', env });
 check('CLI refuses --out for rfkorr, and writes nothing', r.status === 1 && !fs.existsSync(out), `exit ${r.status}`);
 check('... and says where the file is made instead', /ACW build/.test(r.stderr) && /mss54hp-csl-convert-tuner-preview\.pages\.dev/.test(r.stderr));
 
@@ -44,7 +47,7 @@ check('rfkorr: experimental, with the note in English and Japanese',
     rf.source.stage === 'experimental' && !!rf.source.note?.en && !!rf.source.note?.ja);
 check('rfkorr: apply = ACW, pointing at the ACW build itself (anyone may open it)', rf.apply?.availability === 'works' && rf.apply.url === 'https://mss54hp-csl-convert-tuner-preview.pages.dev/');
 check('bin and log carry no apply — nothing there is written to a car',
-    !('apply' in mapping.readBin({ bin })) && !('apply' in mapping.readLog({ csv, bin })));
+    !('apply' in mapping.readBin({ bin, definition })) && !('apply' in mapping.readLog({ csv, bin, definition })));
 for (const [name, env] of [['ve', ve], ['rfkorr', rf]]) {
     check(`${name}: apply.how in both languages`, !!env.apply?.how?.en && !!env.apply?.how?.ja);
 }

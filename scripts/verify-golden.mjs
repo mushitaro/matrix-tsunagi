@@ -18,6 +18,7 @@ import crypto from 'node:crypto';
 import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { underTest } from './lib/definition.mjs';
 
 const root = path.resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
@@ -37,16 +38,18 @@ check('samples/ are the pinned commit\'s practice files, byte for byte',
     sha(fs.readFileSync(path.join(root, 'samples', 'practice.bin'))) === sha(fs.readFileSync(path.join(root, 'vendor', 'tuner', 'public', 'mock', 'csl-0401-community-patch-v1.partial.bin')))
     && sha(fs.readFileSync(path.join(root, 'samples', 'practice-drive.testo.csv'))) === sha(fs.readFileSync(path.join(root, 'vendor', 'tuner', 'scripts', 'fixtures', 'practice-drive.testo.csv'))));
 
-const { mapping } = await import(pathToFileURL(path.join(root, 'dist', 'index.js')).href);
+const { dist, xdf, env } = underTest();
+const { mapping } = await import(pathToFileURL(path.join(dist, 'index.js')).href);
+const definition = await mapping.openDefinition(new Uint8Array(fs.readFileSync(xdf)));
 const bin = new Uint8Array(fs.readFileSync(path.join(root, 'samples', 'practice.bin')));
 const csv = fs.readFileSync(path.join(root, 'samples', 'practice-drive.testo.csv'), 'utf8');
 
 console.log('\n[pinned to the app]');
-const lib = mapping.proposeVe({ bin, csv, fileName: 'practice-drive.testo.csv' });
+const lib = mapping.proposeVe({ bin, csv, definition, fileName: 'practice-drive.testo.csv' });
 check('library: proposeVe().tunedBin is what the app downloads', sha(lib.tunedBin) === GOLDEN, `got ${sha(lib.tunedBin)}`);
 
 const out = path.join(os.tmpdir(), `matrix-tsunagi-golden-${process.pid}.bin`);
-const cli = JSON.parse(execFileSync(process.execPath, [path.join(root, 'dist', 'cli.js'), 'mapping', 've', '--sample', '--out', out], { encoding: 'utf8' }));
+const cli = JSON.parse(execFileSync(process.execPath, [path.join(dist, 'cli.js'), 'mapping', 've', '--sample', '--out', out], { encoding: 'utf8', env }));
 const written = fs.readFileSync(out);
 fs.rmSync(out);
 check('CLI: the file --out writes is what the app downloads', sha(written) === GOLDEN, `got ${sha(written)}`);
@@ -73,7 +76,7 @@ for (let i = 1; i < lines.length; i++) {
         nudged++;
     }
 }
-const moved = mapping.proposeVe({ bin, csv: lines.join('\n'), fileName: 'practice-drive.testo.csv' });
+const moved = mapping.proposeVe({ bin, csv: lines.join('\n'), definition, fileName: 'practice-drive.testo.csv' });
 check(`control: bank 1 trim +5 % over ${nudged} rows of one corner moves the tuned BIN off the golden`, col >= 0 && nudged > 0 && sha(moved.tunedBin) !== GOLDEN);
 
 console.log(fails ? `\n${fails} FAIL` : '\nall PASS');

@@ -5,7 +5,7 @@ facts, not legal advice.
 
 ## 1. The calculation: MSS54HP CSL CONVERT /// TUNER
 
-Everything this package computes is TUNER's own code, bundled from the public repository
+What this package computes for the DME is TUNER's own code, bundled from the public repository
 [mushitaro/mss54hp-csl-convert-tuner](https://github.com/mushitaro/mss54hp-csl-convert-tuner) (MIT, TSUNAGI) at
 the commit the `vendor/tuner` submodule is pinned to. `dist/provenance.json` and every result's `source` name that commit.
 
@@ -15,7 +15,8 @@ and what rests on it; the parts that reach this package are:
 - **[Pavlo](https://nam3forum.com/forums/member/1552-pavlo)**, who published the street-tuning method for the CSL conversion that TUNER automates:
   [the thread](https://nam3forum.com/forums/forum/special-interests/coding-tuning/242281-a-quick-and-easy-way-to-street-tune-your-csl-conversion-for-drivability).
 - **[karter16](https://nam3forum.com/forums/member/9797-karter16)**, whose TunerPro definition `CSL_0401_Karter16_v3_6_publish.xdf` is where every calibration address and scaling in TUNER's `src/config/constants.ts` and `src/lib/ecu-items/` comes from.
-  The XDF itself is not in this package, and neither is any third-party XDF.
+  **None of them is in this package**, and neither is the XDF. The person downloads it from its author and sets it; the build replaces each address and scaling in TUNER's code with a lookup by name in that file (`scripts/lib/tuner-material.mjs`).
+  What remains of it here is the names of the 18 parameters looked up. `npm run verify:distribution` checks every file that is handed out.
 
 ## 1b. E46M3SMG2 /// MAPPING
 
@@ -51,7 +52,7 @@ Both are already public in the TUNER repository. `npm run verify` checks that th
 
 ## 3. Not in this package
 
-BMW program images, bootloaders, full DME or EEPROM dumps, BMW SP-DATEN, third-party XDFs (including the MS4X SMG II definitions),
+BMW program images, bootloaders, full DME or EEPROM dumps, BMW SP-DATEN, third-party XDFs (karter16's CSL 0401 definition and the MS4X SMG II definitions) or the addresses in the first,
 TUNER's decompiled calibration corpus, and any real vehicle's data.
 
 ## 4. Bundled npm packages

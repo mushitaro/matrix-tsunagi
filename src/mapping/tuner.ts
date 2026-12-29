@@ -29,6 +29,7 @@ import { analyzeDataChecksum, DATA_PAIR_LENGTH } from '@/lib/checksum/dmeDataChe
 import { isFieldPresent, LOG_FIELD_REGISTRY } from '@/lib/field-registry/registry';
 import type { FieldKey } from '@/lib/field-registry/registry';
 import { APP_CONFIG } from '@/config/constants';
+import { InputError } from '../errors';
 import type { LogDataPoint, ProcessedLog, VEMap } from '@/lib/types';
 
 export { coverageRemedy };
@@ -37,7 +38,7 @@ export type { CellCoverage, LogicPatches, RfKorrTuneResult };
 /** The one BIN format the app's writers accept: the 64 KB "0401 partial BIN". */
 export const BIN_BYTES = DATA_PAIR_LENGTH;
 
-export class InputError extends Error {}
+export { InputError };
 
 const toArrayBuffer = (bytes: Uint8Array): ArrayBuffer =>
     bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;

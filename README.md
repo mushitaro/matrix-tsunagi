@@ -4,7 +4,7 @@
 English | [日本語](README.ja.md)
 <!-- END:readme-switch -->
 
-<!-- readme: reviewed 0.5.0 -->
+<!-- readme: reviewed 0.6.0 -->
 
 The calculations behind TSUNAGI's BMW E46 M3 tools, for you and your AI assistant: a library, a command line and MCP servers that read your own DME, SMG II, DME backup and cluster EEPROM files on your own computer, with no car and no cable. TSUNAGI///Matrix is TSUNAGI///M's touchpoint between AI assistants and the tools, and carries two categories: MAPPING and MIGRATION.
 
@@ -17,11 +17,13 @@ The calculations behind TSUNAGI's BMW E46 M3 tools, for you and your AI assistan
 <!-- END:readme-open -->
 
 ```bash
+npx matrix-tsunagi mapping definition CSL_0401_Karter16_v3_6_publish.xdf
 npx matrix-tsunagi mapping ve --sample
 ```
 
 - Runs on: a computer with Node.js 18 or later. ChatGPT reaches the MAPPING server remotely instead (below).
-- Needs: only files. `--sample` runs on the practice files shipped in the package; replace it with `--bin <file.bin> --log <file.csv>` for your own.
+- Needs: only files. Reading a DME BIN also needs the calibration definition, which is karter16's work and is not in this package: download [`CSL_0401_Karter16_v3_6_publish.xdf`](https://github.com/karter16/CSL_0401_Binary_Disassembly_Notes/tree/master/XDF) yourself (open it there, then "Download raw file") and set it once with the first line above. It stays on your computer.
+- `--sample` runs on the practice files shipped in the package; replace it with `--bin <file.bin> --log <file.csv>` for your own.
 - To install it for an AI assistant (Claude, ChatGPT and others), hand it [INSTALL.md](INSTALL.md): it is written so the assistant installs what fits its client.
 
 ## With your AI
@@ -35,7 +37,7 @@ npx matrix-tsunagi mapping ve --sample
 
 ### The two MCP servers
 
-The MAPPING server exposes the calculations as tools. For TUNER: `read_bin`, `read_log`, `propose_ve` and `propose_rfkorr`. For SMG2: `smg2_image`, `smg2_read` and `smg2_compare`. And `about_matrix`. The MIGRATION server (`npx -y matrix-tsunagi mcp migration`, or `npx -y matrix-tsunagi-migration`) exposes `boot_backup`, `boot_compare`, `m35080_read`, `m35080_compare` and `about_matrix`, all read-only. Both run locally over stdio.
+The MAPPING server exposes the calculations as tools. For TUNER: `read_bin`, `read_log`, `propose_ve` and `propose_rfkorr`, and `set_definition`, which keeps the calibration definition you downloaded on your computer, once. For SMG2: `smg2_image`, `smg2_read` and `smg2_compare`. And `about_matrix`. The MIGRATION server (`npx -y matrix-tsunagi mcp migration`, or `npx -y matrix-tsunagi-migration`) exposes `boot_backup`, `boot_compare`, `m35080_read`, `m35080_compare` and `about_matrix`, all read-only. Both run locally over stdio.
 
 Claude Code:
 
@@ -102,10 +104,11 @@ With MOROMI, signed in: the Matrix connector — your own AI reads, logs, record
 
 - **BIN**: the 65,536-byte MSS54HP calibration partial ("0401 partial BIN"), the file TUNER reads and writes.
 - **Log**: a CSV with a header row, Testo's MSS54 export or a CSV TUNER exported. If a required column is missing, the error names the headers that would be accepted.
+- **Calibration definition**: karter16's TunerPro definition of the CSL 0401 calibration, v3.6, `CSL_0401_Karter16_v3_6_publish.xdf`. Needed wherever a BIN is read; a log on its own needs none. Set it once (`mapping definition`, or the `set_definition` tool), or name it for one command with `--xdf`. Any other edition is refused rather than read at the wrong place.
 - **SMG II file**: the 24,576-byte calibration window or the 524,288-byte full flash of the SMG II 510, as E46M3SMG2 /// MAPPING reads and saves them.
 - **DME backup**: the 1,048,576-byte full MSS54HP file (master and slave), as BOOT backs it up.
 - **M35080 file**: the 1,024-byte cluster EEPROM, as E46 M35080 /// MIGRATION backs it up.
-- **XDF**: the MS4X Dev Team's TunerPro definition, `Siemens_SMG_II_510_24K.xdf` for a window or `_512K.xdf` for a full read. The other variant is refused rather than read at the wrong offset. It is not shipped here; the ACW build of E46M3SMG2 /// MAPPING carries it, for those who have bought MOROMI and signed in.
+- **XDF for SMG II**: the MS4X Dev Team's TunerPro definition, `Siemens_SMG_II_510_24K.xdf` for a window or `_512K.xdf` for a full read. The other variant is refused rather than read at the wrong offset. It is not shipped here; the ACW build of E46M3SMG2 /// MAPPING carries it, for those who have bought MOROMI and signed in.
 
 ## Safety
 
@@ -137,6 +140,8 @@ This package does not re-implement anything. It bundles each tool's own code fro
 [mushitaro/e46-m35080-migration](https://github.com/mushitaro/e46-m35080-migration) (`vendor/m35080`).
 Every result names the tool, version and commit in `source`.
 
+One thing is changed on the way in: where TUNER's code holds an address or a scaling of the DME calibration, the build puts a lookup by name in the definition you set. None of those addresses is in the package, and `npm run verify` stops when one is.
+
 `npm run verify` holds the tuned BIN to a SHA-256 measured from TUNER's own DOWNLOAD TUNED, read out of that same commit, and SMG2's decoding to the app's own `loadDefinition`, item by item. Each has a control that shows the comparison can fail.
 
 ### Library
@@ -145,15 +150,17 @@ Every result names the tool, version and commit in `source`.
 import { mapping } from 'matrix-tsunagi';
 import fs from 'node:fs';
 
+const definition = await mapping.openDefinition(new Uint8Array(fs.readFileSync('CSL_0401_Karter16_v3_6_publish.xdf')));
 const ve = mapping.proposeVe({
   bin: new Uint8Array(fs.readFileSync('my.bin')),
   csv: fs.readFileSync('drive.csv', 'utf8'),
+  definition,
 });
 console.log(ve.summary);
 fs.writeFileSync('tuned.bin', ve.tunedBin);
 ```
 
-`mapping.readBin`, `mapping.readLog` and `mapping.proposeRfKorr` take the same inputs. For SMG2 there are `mapping.smg2Image({ image })`, `mapping.smg2Read({ image, xdf, item })` and `mapping.smg2Compare({ image, other, xdf })`, where `xdf` is the definition's text.
+`mapping.readBin`, `mapping.readLog` and `mapping.proposeRfKorr` take the same inputs. `mapping.setDefaultDefinition(definition)` sets it for every call, and `definitionFor()` returns the one kept on this computer. For SMG2 there are `mapping.smg2Image({ image })`, `mapping.smg2Read({ image, xdf, item })` and `mapping.smg2Compare({ image, other, xdf })`, where `xdf` is the definition's text.
 
 ## Development
 
@@ -163,7 +170,8 @@ cd matrix-tsunagi && npm install && npm run verify
 ```
 
 - `npm run verify` builds, type-checks, and runs every check; `npm run plugin:pack` makes the plugin's ZIP for claude.ai.
-- Not in this repository: the MS4X definitions and a car's SMG II file, which are not public. Without them the SMG2 decoding check reports SKIP, which is not a pass (`SMG2_PRIVATE` points at a working copy that has them).
+- Not in this repository: the calibration definition. Without it the checks use a made-up one with the same numbers; with it (`MATERIAL_XDF=<file>`, or the one kept on this computer) they use the real one.
+- Also not here: the MS4X definitions and a car's SMG II file, which are not public. Without them the SMG2 decoding check reports SKIP, which is not a pass (`SMG2_PRIVATE` points at a working copy that has them).
 
 ## Release
 
@@ -176,12 +184,12 @@ cd matrix-tsunagi && npm install && npm run verify
 Releases follow TSUNAGI///M's `tsunagi-m-release`.
 <!-- END:readme-release -->
 
-The npm package also carries the MIGRATION server's own name for the MCP Registry ([`packages/migration`](packages/migration/README.md)). `prepublishOnly` runs `npm run verify`.
+The npm package also carries the MIGRATION server's own name for the MCP Registry ([`packages/migration`](packages/migration/README.md)). `prepublishOnly` runs `npm run verify`, then stops unless this computer keeps the calibration definition: the plugin runs the newest published version at once, on this computer too.
 
 ## Privacy
 
-Run on your computer, nothing is sent anywhere: files are read from the paths you give. The remote MAPPING server downloads a file from the temporary link the assistant gives it, computes in memory, returns the result and keeps nothing. Through the Matrix connector, calls and answers pass through the relay's memory to your own open tab, and nothing of them is stored. [Privacy policy, section 11 (Matrix)](https://m3.tsunagi.app/en/privacy-policy#matrix)
+Run on your computer, nothing is sent anywhere: files are read from the paths you give, and the only one kept is the calibration definition you set, in `.matrix-tsunagi` in your home folder. The remote MAPPING server downloads a file from the temporary link the assistant gives it, computes in memory, returns the result and keeps nothing. Through the Matrix connector, calls and answers pass through the relay's memory to your own open tab, and nothing of them is stored. [Privacy policy, section 11 (Matrix)](https://m3.tsunagi.app/en/privacy-policy#matrix)
 
 ## License and credits
 
-MIT, © TSUNAGI. What is bundled, including the practice BIN, and whose it is: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The XDF definitions are the MS4X Dev Team's; they are not in this package.
+MIT, © TSUNAGI. What is bundled, including the practice BIN, and whose it is: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The XDF definitions are karter16's (the DME) and the MS4X Dev Team's (the SMG II); they are not in this package.
