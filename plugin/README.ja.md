@@ -2,7 +2,7 @@
 
 [English](README.md) | 日本語
 
-<!-- readme: reviewed 0.13.0, english a291a8a9354e -->
+<!-- readme: reviewed 0.14.0, english a291a8a9354e -->
 
 BMW E46 M3 の TSUNAGI///M のツールを、Claude で使うためのプラグインです。お手元のファイル（DME の BIN、走行ログ、SMG II のファイル、DME のバックアップ、メーターの EEPROM）を Claude が読み、M のアプリと同じ計算を、お手元の PC で、無料で、サインインせずに行います。MOROMI を仕込んだ方は、一つの Matrix コネクタで、開いている ACW のアプリ（車を記録している TUNER ACW、車を読んでいる MONITORING ACW、机の上のメータを診ている MIGRATION ACW）を Claude と一緒に動かせます。アプリそのものは、どなたでもサインインせずに使えます。
 

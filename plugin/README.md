@@ -2,7 +2,7 @@
 
 English | [日本語](README.ja.md)
 
-<!-- readme: reviewed 0.13.0 -->
+<!-- readme: reviewed 0.14.0 -->
 
 TSUNAGI///M's tools for the BMW E46 M3, in Claude. With this plugin, Claude reads your own files (a DME BIN, a drive log, an SMG II file, a DME backup, a cluster EEPROM) and computes what the M apps compute, on your computer, free and without signing in. If you have bought MOROMI, Claude also works with the ACW app you have open — TUNER ACW while it logs the car, MONITORING ACW while it reads it, MIGRATION ACW while an instrument cluster is on the bench — through one Matrix connector. The apps themselves are free to anyone, without signing in.
 

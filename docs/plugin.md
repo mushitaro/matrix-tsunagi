@@ -22,7 +22,7 @@ Checked on Windows 11 on 2026-10-20: both servers start, list their tools and an
 ## Changing it
 
 1. A procedure changes in `bridge/src/guide.ts` or `src/guide.ts`, not here — it then reaches owners without this plugin. Edit the Skills, `.mcp.json` or `servers/matrix-mcp.mjs` only when the way in itself changes.
-2. Bump `version` in `.claude-plugin/plugin.json`.
+2. Before the merge, the operator reads the Skill's text before and after, and says yes. Then bump `version` in `.claude-plugin/plugin.json`.
 3. Check with `claude plugin validate ./plugin` and `claude plugin validate .` (the marketplace), and load it once with `claude --plugin-dir ./plugin mcp list`.
 4. Run `npm run plugin:pack` for a ZIP. Installing from GitHub needs the change on `main`.
 

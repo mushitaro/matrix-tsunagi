@@ -1,6 +1,6 @@
 {
     "name": "matrix-tsunagi",
-    "version": "0.13.0",
+    "version": "0.14.0",
     "description": "TSUNAGI///Matrix: the M tools’ public calculations on your own files (MAPPING and MIGRATION, on this computer, no sign-in), and one Matrix connector, for those who have bought MOROMI, that lets their AI work with the open ACW apps (mapping_*, monitoring_*, migration_*; the apps are free to anyone). For a store, the MAINTENANCE WORKS connector. The AI reads, computes, logs and stages changes; changing or driving anything waits for the person’s yes. Writing to an ECU or a chip stays with people.",
     "author": { "name": "TSUNAGI", "url": "https://m3.tsunagi.app" },
     "homepage": "https://github.com/mushitaro/matrix-tsunagi/tree/main/plugin",

@@ -4,15 +4,12 @@ description: How to use TSUNAGI///Matrix's public tools for BMW E46 M3 owners �
 ---
 # TSUNAGI///Matrix — 計算のツールを使う
 
-オーナーが持っているファイル（DME の BIN、走行ログ、SMG II の画像、DME のバックアップ、メーターの M35080 のダンプ）を、M のツールと同じコードで読み、計算する。車にはつながず、サインインも要らない。
-
-**手順はここに無い。サーバーが持っている。** 最初に `about_matrix` を呼び、その `howToUse` を読んで従う。
-
-ここに手順を写さない。サーバーはプラグインが起動するたびに最新の版になり、手順も一緒に新しくなる。この Skill は、オーナーが上げ直すまで古いまま残る。
+最初に `about_matrix` を呼び、その `howToUse` を読んで従う。
 
 `about_matrix` が呼べないときだけ、これを守る：
 
 - 車への接続・書き込み・フラッシュはしない。結果を車に入れるのは、アプリの画面で人が行う。
 - 数はツールが返したものだけを使う。計算を作り直さない。
 - MIGRATION は読むだけ。VIN と DME の識別情報は出さない。
-- オーナーが TUNER ACW か MONITORING ACW で運転中・記録中・車を読んでいる話なら、Matrix コネクタ（一つ）の `mapping_guide` か `monitoring_guide` に従う。
+
+オーナーが TUNER ACW か MONITORING ACW で運転中・記録中・車を読んでいる話なら、Matrix コネクタの `mapping_guide` か `monitoring_guide` に従う。

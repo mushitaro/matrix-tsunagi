@@ -59,7 +59,7 @@ The owner does this in the Claude app (web or desktop): **Customize → Plugins 
 - The public tools do not run in the Claude apps themselves: they run on a computer, on files there. On the phone, the connector works.
 - If the owner already added the connector by its URL, keep it: claude.ai uses it as the plugin's connector and keeps its name (seen 2026-12-18: `matrix-works` showed as the name the owner had given it).
 - Until 2026-11-18 the connector was two, `tuner-works` and `monitoring-works` (or the URLs ending in `/mcp/mapping/works` and `/mcp/monitoring/works`). Updating the plugin does not remove them from the account's list of connectors. Remove those two by hand once `matrix-works` is connected: the new one has all their tools.
-- A connection allowed before an app joined the connector does not reach that app's tools (the `migration_*` tools joined on 2026-12-21). If they are missing, disconnect `matrix-works` and connect it again, so the owner allows the new app on the M platform; the other tools go on working meanwhile.
+- A connection allowed before an app joined the connector does not reach that app until the owner allows it on the M platform (the `migration_*` tools joined on 2026-12-21). Its tools may already be listed, and calling one asks for that permission. Claude's documentation says Claude then asks the owner in the conversation; we have not confirmed this on a real client yet. If nothing asks, or the tools are missing, disconnect `matrix-works` and connect it again. The other tools go on working meanwhile.
 
 ### Keeping it up to date
 
@@ -107,9 +107,9 @@ The Matrix connector is not offered for these clients yet. Tell the owner it is 
 
 - Ask: "What can TSUNAGI///Matrix do?" The assistant calls `about_matrix`.
 - Ask for the VE correction on the practice files. The assistant calls `propose_ve` with `use_sample: true`. The result says it is practice data. If it says the calibration definition is missing, set that first (above).
-- With the connector: open TUNER ACW, turn on SYNC → ASSISTANT, and ask "what is TUNER doing?" The assistant calls `mapping_status`.
-- With MONITORING ACW and the connector: open it, turn on SESSIONS → ASSISTANT, and ask "is there a fault?" The assistant reads `monitoring_guide`, then calls `monitoring_faults`.
-- With MIGRATION ACW and the connector: open it in TEST mode, turn ASSISTANT on, and ask "what can you read from this cluster?" The assistant reads `migration_guide`, then calls `migration_status`.
+- With the connector: open TUNER ACW, press ACW at the top of the screen so it turns blue, and ask "what is TUNER doing?" The assistant calls `mapping_status`.
+- With MONITORING ACW and the connector: open it, press ACW at the top of the screen so it turns blue, and ask "is there a fault?" The assistant reads `monitoring_guide`, then calls `monitoring_faults`.
+- With MIGRATION ACW and the connector: open it in TEST mode, press ACW at the top of the screen so it turns blue, and ask "what can you read from this cluster?" The assistant reads `migration_guide`, then calls `migration_status`.
 
 ## Remove it
 
